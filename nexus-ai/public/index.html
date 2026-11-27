@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e17">
+  <title>NEXUS AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='%237c5cff'/><text x='16' y='21' font-size='13' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>N</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/github-dark.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- Barra lateral -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <strong>NEXUS <span>AI</span></strong>
+        <small>Engenharia de software com IA</small>
+      </div>
+    </div>
+    <button class="btn primary wide" id="newChatBtn">＋ Nova conversa</button>
+    <div class="side-label">Conversas</div>
+    <ul class="session-list" id="sessionList"></ul>
+    <div class="side-footer">
+      <span class="dot" id="healthDot"></span>
+      <span id="healthText">Verificando…</span>
+    </div>
+  </aside>
+
+  <!-- Área principal -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="menuBtn" aria-label="Abrir menu">☰</button>
+      <div class="title-wrap">
+        <input id="chatTitle" class="chat-title" value="Nova conversa" aria-label="Título da conversa" disabled>
+        <div class="repo-chips" id="repoChips"></div>
+      </div>
+      <div class="top-right">
+        <span class="usage" id="usage" title="Tokens usados nesta sessão"></span>
+        <span class="status-pill" id="statusPill" data-state="none">—</span>
+        <button class="icon-btn" id="filesBtn" title="Arquivos gerados" aria-label="Arquivos gerados">📁</button>
+      </div>
+    </header>
+
+    <section class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="hero-logo">N</div>
+        <h1>Olá, eu sou o <span>NEXUS AI</span></h1>
+        <p>Escrevo, executo, depuro e reviso código num ambiente Linux isolado. Posso clonar e trabalhar em qualquer repositório do GitHub.</p>
+        <div class="mode-grid" id="modeGrid"></div>
+      </div>
+    </section>
+
+    <div class="files-panel hidden" id="filesPanel">
+      <div class="files-head"><strong>Arquivos gerados</strong><button class="icon-btn" id="closeFiles">✕</button></div>
+      <ul id="filesList"></ul>
+    </div>
+
+    <footer class="composer-wrap">
+      <div class="attachments" id="attachments"></div>
+      <div class="composer">
+        <button class="icon-btn" id="repoBtn" title="Anexar repositório do GitHub (nova conversa)">⎇</button>
+        <label class="icon-btn" title="Anexar arquivos ou imagens">
+          📎<input type="file" id="fileInput" multiple hidden>
+        </label>
+        <textarea id="input" rows="1" placeholder="Peça código, cole um erro ou pergunte… (Shift+Enter quebra linha)"></textarea>
+        <button class="btn danger hidden" id="stopBtn" title="Parar">■</button>
+        <button class="btn primary" id="sendBtn" title="Enviar">➤</button>
+      </div>
+      <div class="hint">O NEXUS AI executa código de verdade num sandbox. Confira as mudanças antes de usar em produção.</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Modal de repositório -->
+<dialog id="repoDialog">
+  <form method="dialog" class="dialog-body">
+    <h2>Trabalhar num repositório do GitHub</h2>
+    <p class="muted">O repositório é clonado em <code>/workspace/&lt;nome&gt;</code> no início de uma nova conversa. Repositórios públicos funcionam direto; privados precisam de <code>GITHUB_TOKEN</code> no servidor.</p>
+    <label>URL do repositório
+      <input id="repoUrl" placeholder="https://github.com/dono/repositorio" autocomplete="off">
+    </label>
+    <label>Branch (opcional)
+      <input id="repoBranch" placeholder="main" autocomplete="off">
+    </label>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn">Cancelar</button>
+      <button value="ok" class="btn primary" id="repoConfirm">Anexar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
