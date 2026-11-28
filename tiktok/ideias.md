@@ -13,6 +13,7 @@ Marque `[x]` quando virar vídeo. Pedidos dos comentários entram no topo.
 
 ## Ideias
 - [x] E se a Terra tivesse anéis? (3D cinema) — v09
+- [x] E se trocássemos a Lua por outros planetas? (3D cinema + lago) — v10
 - [ ] E se a Lua estivesse tão perto quanto a ISS? (3D cinema)
 - [ ] Como seria o céu se a Terra orbitasse Júpiter? (3D cinema)
 - [x] Historinha: A viagem do Fê (átomo de ferro) — v07

@@ -1,0 +1,10 @@
+{"voice":"pm_alex","speed":1.0,"lines":[
+ {"text":"E se a gente trocasse a Lua por outros planetas?","pause":0.6},
+ {"text":"Essa é a Lua, do jeitinho que ela é hoje.","pause":0.7},
+ {"text":"Agora, Marte. O dobro do tamanho.","legenda":"Agora, Marte. O dobro do tamanho.","pause":0.7},
+ {"text":"Netuno. Azul, e catorze vezes maior.","legenda":"Netuno. Azul, e 14 vezes maior.","pause":0.7},
+ {"text":"Júpiter. Quarenta vezes maior que a Lua!","legenda":"Júpiter. 40 vezes maior que a Lua!","pause":0.8},
+ {"text":"E Saturno… com os anéis tomando um pedaço enorme do céu.","pause":0.7},
+ {"text":"Lindo, né? Mas a gente não ia sobreviver: as marés seriam gigantescas.","pause":0.5},
+ {"text":"Qual desses você queria no céu? Comenta.","pause":0.3}
+]}

@@ -1,0 +1,221 @@
+{
+ "duration": 27.33,
+ "lines": [
+  {
+   "text": "E se a gente trocasse a Lua por outros planetas?",
+   "start": 0.25,
+   "end": 3.125,
+   "captions": [
+    {
+     "text": "E se a",
+     "start": 0.25,
+     "end": 0.633
+    },
+    {
+     "text": "gente trocasse a",
+     "start": 0.633,
+     "end": 1.656
+    },
+    {
+     "text": "Lua por outros",
+     "start": 1.656,
+     "end": 2.55
+    },
+    {
+     "text": "planetas?",
+     "start": 2.55,
+     "end": 3.125
+    }
+   ]
+  },
+  {
+   "text": "Essa é a Lua, do jeitinho que ela é hoje.",
+   "start": 3.725,
+   "end": 5.991,
+   "captions": [
+    {
+     "text": "Essa é a",
+     "start": 3.725,
+     "end": 4.202
+    },
+    {
+     "text": "Lua,",
+     "start": 4.202,
+     "end": 4.441
+    },
+    {
+     "text": "do jeitinho que",
+     "start": 4.441,
+     "end": 5.335
+    },
+    {
+     "text": "ela é hoje.",
+     "start": 5.335,
+     "end": 5.991
+    }
+   ]
+  },
+  {
+   "text": "Agora, Marte. O dobro do tamanho.",
+   "start": 6.691,
+   "end": 8.537,
+   "captions": [
+    {
+     "text": "Agora,",
+     "start": 6.691,
+     "end": 7.06
+    },
+    {
+     "text": "Marte.",
+     "start": 7.06,
+     "end": 7.429
+    },
+    {
+     "text": "O dobro do",
+     "start": 7.429,
+     "end": 8.044
+    },
+    {
+     "text": "tamanho.",
+     "start": 8.044,
+     "end": 8.537
+    }
+   ]
+  },
+  {
+   "text": "Netuno. Azul, e catorze vezes maior.",
+   "start": 9.237,
+   "end": 11.586,
+   "captions": [
+    {
+     "text": "Netuno.",
+     "start": 9.237,
+     "end": 9.628
+    },
+    {
+     "text": "Azul,",
+     "start": 9.628,
+     "end": 9.908
+    },
+    {
+     "text": "e 14 vezes",
+     "start": 9.908,
+     "end": 11.251
+    },
+    {
+     "text": "maior.",
+     "start": 11.251,
+     "end": 11.586
+    }
+   ]
+  },
+  {
+   "text": "Júpiter. Quarenta vezes maior que a Lua!",
+   "start": 12.286,
+   "end": 14.644,
+   "captions": [
+    {
+     "text": "Júpiter.",
+     "start": 12.286,
+     "end": 12.696
+    },
+    {
+     "text": "40 vezes maior",
+     "start": 12.696,
+     "end": 14.132
+    },
+    {
+     "text": "que a Lua!",
+     "start": 14.132,
+     "end": 14.644
+    }
+   ]
+  },
+  {
+   "text": "E Saturno… com os anéis tomando um pedaço enorme do céu.",
+   "start": 15.444,
+   "end": 18.635,
+   "captions": [
+    {
+     "text": "E Saturno…",
+     "start": 15.444,
+     "end": 16.046
+    },
+    {
+     "text": "com os anéis",
+     "start": 16.046,
+     "end": 16.769
+    },
+    {
+     "text": "tomando um pedaço",
+     "start": 16.769,
+     "end": 17.792
+    },
+    {
+     "text": "enorme do céu.",
+     "start": 17.792,
+     "end": 18.635
+    }
+   ]
+  },
+  {
+   "text": "Lindo, né? Mas a gente não ia sobreviver: as marés seriam gigantescas.",
+   "start": 19.335,
+   "end": 23.498,
+   "captions": [
+    {
+     "text": "Lindo,",
+     "start": 19.335,
+     "end": 19.719
+    },
+    {
+     "text": "né?",
+     "start": 19.719,
+     "end": 19.911
+    },
+    {
+     "text": "Mas a gente",
+     "start": 19.911,
+     "end": 20.616
+    },
+    {
+     "text": "não ia sobreviver:",
+     "start": 20.616,
+     "end": 21.769
+    },
+    {
+     "text": "as marés seriam",
+     "start": 21.769,
+     "end": 22.729
+    },
+    {
+     "text": "gigantescas.",
+     "start": 22.729,
+     "end": 23.498
+    }
+   ]
+  },
+  {
+   "text": "Qual desses você queria no céu? Comenta.",
+   "start": 23.998,
+   "end": 26.227,
+   "captions": [
+    {
+     "text": "Qual desses você",
+     "start": 23.998,
+     "end": 24.936
+    },
+    {
+     "text": "queria no céu?",
+     "start": 24.936,
+     "end": 25.758
+    },
+    {
+     "text": "Comenta.",
+     "start": 25.758,
+     "end": 26.227
+    }
+   ]
+  }
+ ]
+}

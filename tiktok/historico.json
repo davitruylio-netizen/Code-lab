@@ -178,5 +178,20 @@
   },
   "tiktok_video_id": null,
   "metricas": null
+ },
+ {
+  "versao": "v10",
+  "slug": "v10-planetas-no-lugar-da-lua",
+  "estilo": "3D cinema (HDR + bloom + ACES + lago espelhado)",
+  "criado": "2026-11-28",
+  "tema": "E se trocássemos a Lua por Marte, Netuno, Júpiter e Saturno? Tamanhos reais no céu (0,5°, 1°, 7,3°, 20,6°, Saturno ~39° com anéis)",
+  "gancho": "E se a gente trocasse a Lua por outros planetas?",
+  "hipotese": "Comparação de escala com revelação progressiva (cada planeta maior) => maior retenção até o fim que v09",
+  "duracao_s": 27.3,
+  "arquivo": "tiktok/publicados/v10-planetas-no-lugar-da-lua.mp4",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null
  }
 ]
