@@ -1,0 +1,307 @@
+{
+ "duration": 38.6,
+ "lines": [
+  {
+   "text": "Era uma vez um átomo de ferro chamado Fê.",
+   "start": 0.25,
+   "end": 2.76,
+   "captions": [
+    {
+     "text": "Era uma vez",
+     "start": 0.25,
+     "end": 0.958
+    },
+    {
+     "text": "um átomo de",
+     "start": 0.958,
+     "end": 1.666
+    },
+    {
+     "text": "ferro chamado Fê.",
+     "start": 1.666,
+     "end": 2.76
+    }
+   ]
+  },
+  {
+   "text": "Ele nasceu no coração de uma estrela gigante, quente demais pra imaginar.",
+   "start": 3.26,
+   "end": 7.452,
+   "captions": [
+    {
+     "text": "Ele nasceu no",
+     "start": 3.26,
+     "end": 4.05
+    },
+    {
+     "text": "coração de uma",
+     "start": 4.05,
+     "end": 4.901
+    },
+    {
+     "text": "estrela gigante,",
+     "start": 4.901,
+     "end": 5.873
+    },
+    {
+     "text": "quente demais pra",
+     "start": 5.873,
+     "end": 6.905
+    },
+    {
+     "text": "imaginar.",
+     "start": 6.905,
+     "end": 7.452
+    }
+   ]
+  },
+  {
+   "text": "Fê foi um dos últimos a nascer ali. Depois dele, a estrela não aguentou…",
+   "start": 7.852,
+   "end": 11.93,
+   "captions": [
+    {
+     "text": "Fê foi um",
+     "start": 7.852,
+     "end": 8.4
+    },
+    {
+     "text": "dos últimos a",
+     "start": 8.4,
+     "end": 9.191
+    },
+    {
+     "text": "nascer ali.",
+     "start": 9.191,
+     "end": 9.86
+    },
+    {
+     "text": "Depois dele,",
+     "start": 9.86,
+     "end": 10.591
+    },
+    {
+     "text": "a estrela não",
+     "start": 10.591,
+     "end": 11.382
+    },
+    {
+     "text": "aguentou…",
+     "start": 11.382,
+     "end": 11.93
+    }
+   ]
+  },
+  {
+   "text": "e explodiu numa supernova!",
+   "start": 12.13,
+   "end": 13.964,
+   "captions": [
+    {
+     "text": "e explodiu numa",
+     "start": 12.13,
+     "end": 13.231
+    },
+    {
+     "text": "supernova!",
+     "start": 13.231,
+     "end": 13.964
+    }
+   ]
+  },
+  {
+   "text": "Fê viajou sozinho pelo espaço, por milhões de anos.",
+   "start": 14.464,
+   "end": 17.552,
+   "captions": [
+    {
+     "text": "Fê viajou sozinho",
+     "start": 14.464,
+     "end": 15.558
+    },
+    {
+     "text": "pelo espaço,",
+     "start": 15.558,
+     "end": 16.33
+    },
+    {
+     "text": "por milhões de",
+     "start": 16.33,
+     "end": 17.231
+    },
+    {
+     "text": "anos.",
+     "start": 17.231,
+     "end": 17.552
+    }
+   ]
+  },
+  {
+   "text": "Até cair numa nuvem de gás que começou a girar… e virou o Sol e os planetas.",
+   "start": 17.953,
+   "end": 22.255,
+   "captions": [
+    {
+     "text": "Até cair numa",
+     "start": 17.953,
+     "end": 18.751
+    },
+    {
+     "text": "nuvem de gás",
+     "start": 18.751,
+     "end": 19.489
+    },
+    {
+     "text": "que começou a",
+     "start": 19.489,
+     "end": 20.288
+    },
+    {
+     "text": "girar…",
+     "start": 20.288,
+     "end": 20.657
+    },
+    {
+     "text": "e virou o",
+     "start": 20.657,
+     "end": 21.21
+    },
+    {
+     "text": "Sol e os",
+     "start": 21.21,
+     "end": 21.701
+    },
+    {
+     "text": "planetas.",
+     "start": 21.701,
+     "end": 22.255
+    }
+   ]
+  },
+  {
+   "text": "Fê foi parar num planetinha azul.",
+   "start": 22.654,
+   "end": 24.646,
+   "captions": [
+    {
+     "text": "Fê foi parar",
+     "start": 22.654,
+     "end": 23.401
+    },
+    {
+     "text": "num planetinha azul.",
+     "start": 23.401,
+     "end": 24.646
+    }
+   ]
+  },
+  {
+   "text": "Passou por rochas, rios, plantas…",
+   "start": 24.996,
+   "end": 27.116,
+   "captions": [
+    {
+     "text": "Passou por rochas,",
+     "start": 24.996,
+     "end": 26.227
+    },
+    {
+     "text": "rios,",
+     "start": 26.227,
+     "end": 26.569
+    },
+    {
+     "text": "plantas…",
+     "start": 26.569,
+     "end": 27.116
+    }
+   ]
+  },
+  {
+   "text": "e hoje, ele tá no seu sangue, levando oxigênio pro seu corpo.",
+   "start": 27.466,
+   "end": 30.781,
+   "captions": [
+    {
+     "text": "e hoje,",
+     "start": 27.466,
+     "end": 27.873
+    },
+    {
+     "text": "ele tá no",
+     "start": 27.873,
+     "end": 28.397
+    },
+    {
+     "text": "seu sangue,",
+     "start": 28.397,
+     "end": 29.036
+    },
+    {
+     "text": "levando oxigênio pro",
+     "start": 29.036,
+     "end": 30.2
+    },
+    {
+     "text": "seu corpo.",
+     "start": 30.2,
+     "end": 30.781
+    }
+   ]
+  },
+  {
+   "text": "Quando olhar pras estrelas hoje, dá um oi. Elas são da família.",
+   "start": 31.281,
+   "end": 34.583,
+   "captions": [
+    {
+     "text": "Quando olhar pras",
+     "start": 31.281,
+     "end": 32.232
+    },
+    {
+     "text": "estrelas hoje,",
+     "start": 32.232,
+     "end": 33.016
+    },
+    {
+     "text": "dá um oi.",
+     "start": 33.016,
+     "end": 33.52
+    },
+    {
+     "text": "Elas são da",
+     "start": 33.52,
+     "end": 34.135
+    },
+    {
+     "text": "família.",
+     "start": 34.135,
+     "end": 34.583
+    }
+   ]
+  },
+  {
+   "text": "Qual história você quer ouvir depois? Comenta!",
+   "start": 35.033,
+   "end": 37.597,
+   "captions": [
+    {
+     "text": "Qual história você",
+     "start": 35.033,
+     "end": 36.082
+    },
+    {
+     "text": "quer ouvir depois?",
+     "start": 36.082,
+     "end": 37.131
+    },
+    {
+     "text": "Comenta!",
+     "start": 37.131,
+     "end": 37.597
+    }
+   ]
+  }
+ ]
+}

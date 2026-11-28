@@ -118,5 +118,35 @@
   "hipotese": "3D paisagem cinematográfica (cena bonita) => mais salvamentos/favoritos",
   "duracao_s": 24.8,
   "arquivo": "tiktok/publicados/v06-por-do-sol-marte.mp4"
+ },
+ {
+  "criado": "2026-11-28",
+  "estilo": "3D historinha (personagem)",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null,
+  "versao": "v07",
+  "slug": "v07-viagem-do-fe",
+  "tema": "Historinha: átomo de ferro nasce numa estrela, supernova, nebulosa, Terra, sangue",
+  "gancho": "Era uma vez um átomo de ferro chamado Fê.",
+  "hipotese": "Formato conto com personagem (~39 s) => maior % que assiste até o fim e mais comentários que curiosidades soltas",
+  "duracao_s": 38.6,
+  "arquivo": "tiktok/publicados/v07-viagem-do-fe.mp4"
+ },
+ {
+  "criado": "2026-11-28",
+  "estilo": "3D historinha (personagem)",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null,
+  "versao": "v08",
+  "slug": "v08-viagem-da-lumi",
+  "tema": "Historinha: fóton leva milhares de anos para sair do Sol e 8 min até a Terra",
+  "gancho": "Era uma vez uma partícula de luz chamada Lumi.",
+  "hipotese": "Segunda historinha confirma (ou não) o resultado da v07; contraste milhares de anos x 8 min como virada",
+  "duracao_s": 36.2,
+  "arquivo": "tiktok/publicados/v08-viagem-da-lumi.mp4"
  }
 ]

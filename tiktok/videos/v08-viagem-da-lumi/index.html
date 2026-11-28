@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<script src="assets/base3d.js"></script>
+<style>
+/* Modelo 3D generico: a cena 3D de cada video vem em // v08 historinha: a viagem da Lumi (foton) do centro do Sol ate o seu olho
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+const starsP = B3.stars(scene, 81, 2000);
+scene.add(new THREE.AmbientLight(0x8890aa, .7));
+const key = new THREE.DirectionalLight(0xfff1dd, 2.0); key.position.set(-5,4,8); scene.add(key);
+const P0 = toWorld(504, 860);
+const lumi = B3.character(0xfff1a0, "255,235,140", .35); scene.add(lumi.group);
+// plasma do centro do Sol
+const plasma = new THREE.Mesh(new THREE.SphereGeometry(30,64,32), new THREE.MeshBasicMaterial({map:B3.planetTex(82,[[60,18,0],[140,60,5],[200,120,30],[235,175,80]],5,10), side:THREE.BackSide})); scene.add(plasma);
+// particulas apertadas (o "transito" no centro do Sol)
+const N = 520, pr = B3.rng(83), pSeed = Array.from({length:N},()=>[pr()*8-4, pr()*8-4, pr()*6-4.5, pr()*6.28]);
+const parts = new THREE.InstancedMesh(new THREE.SphereGeometry(.07,10,6), new THREE.MeshBasicMaterial({color:0xffb347}), N); scene.add(parts);
+const m4 = new THREE.Matrix4();
+// caminho aleatorio (seed) com leve deriva para fora
+const path = [new THREE.Vector3()]; {const r=B3.rng(84); for(let i=0;i<70;i++){ const d=new THREE.Vector3(r()*2-1,r()*2-1,(r()*2-1)*.4).normalize().multiplyScalar(.38); d.x+=.035; d.y+=.02; path.push(path[i].clone().add(d)); }}
+const lineGeo = new THREE.BufferGeometry().setFromPoints(path); const walk = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({color:0xfff6c0, transparent:true, opacity:.85})); scene.add(walk);
+const bump = B3.glow("255,255,255", .9, 0); scene.add(bump);
+function along(p){ const i=Math.min(path.length-2, Math.floor(p)), f=p-i; return path[i].clone().lerp(path[i+1], f); }
+// Sol (vista de fora) e Terra
+const sun = new THREE.Group(); scene.add(sun);
+sun.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,32), new THREE.MeshBasicMaterial({color:0xffcf5a})), B3.glow("255,190,80", 4.5, .9));
+const sunPath = new THREE.Line(new THREE.BufferGeometry().setFromPoints(path.map(v=>v.clone().multiplyScalar(.075))), new THREE.LineBasicMaterial({color:0xffffff})); sun.add(sunPath); sunPath.position.z = 1.02;
+const earth = B3.sphere(.35, B3.planetTex(85,[[18,55,130],[28,85,165],[70,135,75],[150,150,90]],0,0,{blobs:true,ice:true})); scene.add(earth); earth.add(B3.glow("110,170,255", 1.1, .6));
+const streak = Array.from({length:12},(_,i)=>{const s=B3.glow("255,240,170", .55*(1-i/14), .7*(1-i/12)); scene.add(s); return s;});
+// nuvens
+const clouds = new THREE.Group(); scene.add(clouds); {const r=B3.rng(86), mat=new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
+  for(let c=0;c<9;c++){ const g=new THREE.Group(); for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.35+r()*.35,20,12),mat); m.position.set((i-2.5)*.38, r()*.25, r()*.3); g.add(m);} g.userData={x:(r()*2-1)*1.6, y:(c-4)*1.5, z:-r()*2-1.5}; g.scale.setScalar(.45+r()*.35); clouds.add(g);} }
+// olho gigante
+const eye = new THREE.Group(); scene.add(eye);
+const irisTex = (()=>{const cv=document.createElement("canvas");cv.width=cv.height=512;const g=cv.getContext("2d");const gr=g.createRadialGradient(256,256,40,256,256,256);gr.addColorStop(0,"#3b2208");gr.addColorStop(.45,"#7a4a1a");gr.addColorStop(.8,"#4f7a3a");gr.addColorStop(1,"#1d2a12");g.fillStyle=gr;g.fillRect(0,0,512,512);
+  const r=B3.rng(87);g.strokeStyle="rgba(255,230,160,.25)";for(let i=0;i<220;i++){const a=r()*6.283;g.lineWidth=1+r()*2;g.beginPath();g.moveTo(256+Math.cos(a)*70,256+Math.sin(a)*70);g.lineTo(256+Math.cos(a)*(180+r()*70),256+Math.sin(a)*(180+r()*70));g.stroke()}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const sclera = new THREE.Mesh(new THREE.SphereGeometry(2.0,64,32), new THREE.MeshStandardMaterial({color:0xf6f2ec, roughness:.35})); eye.add(sclera);
+const iris = new THREE.Mesh(new THREE.CircleGeometry(.95,64), new THREE.MeshBasicMaterial({map:irisTex})); iris.position.z = 2.005; eye.add(iris);
+const pupil = new THREE.Mesh(new THREE.CircleGeometry(.42,64), new THREE.MeshBasicMaterial({color:0x050505})); pupil.position.z = 2.01; eye.add(pupil);
+const gleam = new THREE.Mesh(new THREE.CircleGeometry(.13,24), new THREE.MeshBasicMaterial({color:0xffffff})); gleam.position.set(.35,.38,2.015); eye.add(gleam);
+// final: crianca no sol
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40,64), new THREE.MeshBasicMaterial({color:0x3a2a1a})); ground.rotation.x = -Math.PI/2; scene.add(ground);
+const kid = B3.kid(0x1a120c); scene.add(kid); const bigSun = B3.glow("255,210,120", 7, 1); scene.add(bigSun);
+function only(list){ [plasma,parts,walk,bump,sun,earth,clouds,eye,ground,kid,bigSun].forEach(o=>o.visible=list.includes(o)); streak.forEach(s=>s.visible=list.includes("streak")); }
+function render(t){
+  const sc = Object.keys(S).filter(k=>S[k]<=t).sort((a,b)=>S[b]-S[a])[0] || "intro";
+  let camPos = BASE.clone(), look = new THREE.Vector3(), sz = 1, o = {};
+  scene.background.set(0x03040a); starsP.visible = true; lumi.group.visible = true; lumi.group.position.copy(P0); lumi.group.rotation.set(0,0,0);
+  const crowd = (center, jit)=>{ for(let i=0;i<N;i++){const s=pSeed[i]; m4.makeTranslation(center.x+s[0]+Math.sin(t*3+s[3])*jit, center.y+s[1]+Math.cos(t*2.6+s[3])*jit, center.z+s[2]); parts.setMatrixAt(i,m4);} parts.instanceMatrix.needsUpdate=true; };
+  if(sc==="intro"){ only([plasma]); starsP.visible=false; sz=1.6; o.happy=true; plasma.rotation.y=t*.05; camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="centro"){ only([plasma,parts]); starsP.visible=false; crowd(P0, .08); sz=.55; const k=ss((t-S.centro)/2); camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(4,6.5,k))); look.copy(P0); }
+  if(sc==="esbarra"){ only([plasma,parts,walk,bump]); starsP.visible=false; const k=t-S.esbarra, p=Math.min(path.length-1.01, k*3.2);
+    const pos = along(p).add(P0); lumi.group.position.copy(pos); walk.position.copy(P0); lineGeo.setDrawRange(0, Math.floor(p)+1);
+    const fr = p%1; bump.position.copy(path[Math.floor(p)]).add(P0); bump.material.opacity = Math.max(0,.9-fr*3); o.wide = fr<.25;
+    crowd(P0, .05); sz=.45; camPos.copy(pos).add(new THREE.Vector3(0,0,6)); look.copy(pos); }
+  if(sc==="milhares"){ only([sun]); const k=ss((t-S.milhares)/1.2); sun.position.copy(P0); sun.scale.setScalar(lerp(.5,1.15,k)); sun.position.y -= .35; sun.rotation.set(0,0,0);
+    const end = path[path.length-1].clone().multiplyScalar(.075*sun.scale.x); lumi.group.position.copy(sun.position).add(end).add(new THREE.Vector3(0,0,1.3)); sz=.28; o.happy=true;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="rapido"){ only([sun,earth,"streak"]); const k=cl((t-S.rapido-.5)/2.6); sun.scale.setScalar(.85); sun.position.copy(P0).add(new THREE.Vector3(-1.35,.95,0)); sunPath.visible=false;
+    earth.position.copy(P0).add(new THREE.Vector3(.95,-1.0,0)); earth.rotation.y=t*.3;
+    const a = sun.position.clone().add(new THREE.Vector3(.9,-.55,0)), b = earth.position.clone().add(new THREE.Vector3(-.35,.22,0));
+    lumi.group.position.lerpVectors(a,b,ss(k)); streak.forEach((s,i)=>s.position.lerpVectors(a,b,Math.max(0,ss(k)-.03*i))); sz=.32; o.happy=k>.95;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  else sunPath.visible = true;
+  if(sc==="ceu"){ only([clouds]); scene.background.set(0x7cc0ff); starsP.visible=false; const k=t-S.ceu;
+    clouds.children.forEach(g=>{g.position.set(P0.x+g.userData.x, P0.y+g.userData.y + k*1.6 - 1, P0.z+g.userData.z)}); clouds.position.y = 0;
+    sz=.45; o.happy=true; lumi.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*2)*.3,0,.5)); camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="olho"){ only([eye]); scene.background.set(0x2a1a14); starsP.visible=false; const k=(t-S.olho)/(S.lembra-S.olho);
+    eye.position.copy(P0); eye.rotation.set(0,0,0); eye.scale.setScalar(.62); const kk=ss(k*1.3);
+    lumi.group.position.copy(P0).add(new THREE.Vector3(lerp(1.2,0,kk), lerp(1.1,0,kk), lerp(4.2,1.3,kk))); sz=lerp(.45,.06,kk); lumi.group.visible = kk<.97;
+    pupil.scale.setScalar(lerp(1.15,.55,ss((k-.55)*3))); camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(7,5.2,kk))); look.copy(P0); }
+  if(sc==="lembra"||sc==="cta"){ only([ground,kid,bigSun]); scene.background.set(0xf0a35e); starsP.visible=false;
+    const gy=P0.y-1.9; ground.position.set(P0.x,gy,P0.z); kid.position.set(P0.x-.7,gy,P0.z-.3); kid.rotation.y=0;
+    bigSun.position.copy(P0).add(new THREE.Vector3(1.2,1.3,-3)); bigSun.scale.setScalar(6+.3*Math.sin(t*2));
+    lumi.group.visible = sc==="cta"; sz=.6; lumi.group.position.copy(P0).add(new THREE.Vector3(.8,-.4+.12*Math.sin(t*3),1)); lumi.group.rotation.z=.25*Math.sin(t*4); o.happy=true;
+    camPos.copy(P0).add(new THREE.Vector3(0,.2,7)); look.copy(P0).add(new THREE.Vector3(0,.2,0)); }
+  lumi.group.scale.setScalar(sz);
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  lumi.update(t, cam, o);
+  renderer.render(scene, cam);
+}
+ */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; --cool:#7fb4ff; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.85)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:92px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)} .hot{color:var(--hot)} .cool{color:var(--cool)}
+.num{font-size:116px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:50px;color:var(--ink)}
+.card{font-size:38px;font-weight:800;background:rgba(3,4,10,.72);padding:16px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5);text-shadow:none}
+.pill{margin-top:16px;font-size:58px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.low{position:absolute;left:0;width:768px;display:flex;justify-content:center}
+#i1,#h1,#h2,#h3{color:#2a1205;text-shadow:0 2px 14px rgba(255,240,200,.8)} #h2,#i2{color:#7a2d00;text-shadow:0 2px 14px rgba(255,240,200,.8)}
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36.20" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="36.20" data-track-index="1"></canvas>
+<div id="sc-intro" class="clip scene" data-start="0.00" data-duration="3.35" data-track-index="2"><div class="t-m" id="a1">A longa viagem da</div><div class="t-xl gold" id="a2">Lumi</div></div>
+<div id="sc-centro" class="clip scene" data-start="3.35" data-duration="4.35" data-track-index="2"><div class="t-m" id="b1">nasceu no</div><div class="t-l gold" id="b2">centro do Sol</div></div>
+<div id="sc-esbarra" class="clip scene" data-start="7.69" data-duration="7.19" data-track-index="2"><div class="t-l" id="c1">esbarra pra cá…</div><div class="t-l gold" id="c2">esbarra pra lá…</div></div>
+<div id="sc-milhares" class="clip scene" data-start="14.89" data-duration="3.52" data-track-index="2"><div class="num" id="d1"><span id="d-n">0</span><small> anos</small></div><div class="t-m" id="d2">só pra sair do Sol!</div></div>
+<div id="sc-rapido" class="clip scene" data-start="18.41" data-duration="3.89" data-track-index="2"><div class="t-m" id="e1">depois, até a Terra:</div><div class="num" id="e2"><span id="e-n">0</span><small> min</small></div></div>
+<div id="sc-ceu" class="clip scene" data-start="22.29" data-duration="2.18" data-track-index="2"><div class="t-l" id="f1">atravessou o céu…</div></div>
+<div id="sc-olho" class="clip scene" data-start="24.47" data-duration="2.94" data-track-index="2"><div class="t-m" id="g1">e entrou no olho</div><div class="t-l gold" id="g2">de alguém</div></div>
+<div id="sc-lembra" class="clip scene" data-start="27.41" data-duration="5.60" data-track-index="2"><div class="t-m" id="h1">essa luz viajou</div><div class="t-l" id="h2">milhares de anos</div><div class="t-l" id="h3">até você</div></div>
+<div id="sc-cta" class="clip scene" data-start="33.02" data-duration="3.19" data-track-index="2"><div class="t-l" id="i1">Quer mais</div><div class="t-l gold" id="i2">histórias assim?</div><div class="pill" id="i3">comenta ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="0.66" data-track-index="9"><span class="capin">Era uma vez</span></div>
+<div id="cap1" class="clip cap" data-start="0.87" data-duration="0.97" data-track-index="9"><span class="capin">uma partícula de</span></div>
+<div id="cap2" class="clip cap" data-start="1.85" data-duration="1.17" data-track-index="9"><span class="capin">luz chamada Lumi.</span></div>
+<div id="cap3" class="clip cap" data-start="3.40" data-duration="0.85" data-track-index="9"><span class="capin">Ela nasceu bem</span></div>
+<div id="cap4" class="clip cap" data-start="4.26" data-duration="0.73" data-track-index="9"><span class="capin">no centro do</span></div>
+<div id="cap5" class="clip cap" data-start="5.00" data-duration="0.24" data-track-index="9"><span class="capin">Sol,</span></div>
+<div id="cap6" class="clip cap" data-start="5.25" data-duration="0.67" data-track-index="9"><span class="capin">onde tudo é</span></div>
+<div id="cap7" class="clip cap" data-start="5.92" data-duration="1.55" data-track-index="9"><span class="capin">apertado e quentíssimo.</span></div>
+<div id="cap8" class="clip cap" data-start="7.74" data-duration="1.04" data-track-index="9"><span class="capin">Lumi queria sair,</span></div>
+<div id="cap9" class="clip cap" data-start="8.79" data-duration="0.79" data-track-index="9"><span class="capin">mas toda hora</span></div>
+<div id="cap10" class="clip cap" data-start="9.59" data-duration="1.16" data-track-index="9"><span class="capin">esbarrava em alguma</span></div>
+<div id="cap11" class="clip cap" data-start="10.76" data-duration="0.85" data-track-index="9"><span class="capin">coisa e mudava</span></div>
+<div id="cap12" class="clip cap" data-start="11.62" data-duration="0.81" data-track-index="9"><span class="capin">de direção.</span></div>
+<div id="cap13" class="clip cap" data-start="12.60" data-duration="0.96" data-track-index="9"><span class="capin">Esbarra pra cá…</span></div>
+<div id="cap14" class="clip cap" data-start="13.57" data-duration="1.10" data-track-index="9"><span class="capin">esbarra pra lá…</span></div>
+<div id="cap15" class="clip cap" data-start="14.94" data-duration="1.04" data-track-index="9"><span class="capin">Foram milhares de</span></div>
+<div id="cap16" class="clip cap" data-start="15.98" data-duration="0.67" data-track-index="9"><span class="capin">anos só pra</span></div>
+<div id="cap17" class="clip cap" data-start="16.66" data-duration="1.42" data-track-index="9"><span class="capin">chegar na superfície!</span></div>
+<div id="cap18" class="clip cap" data-start="18.46" data-duration="0.90" data-track-index="9"><span class="capin">Mas quando saiu,</span></div>
+<div id="cap19" class="clip cap" data-start="19.37" data-duration="0.96" data-track-index="9"><span class="capin">foi rapidinho: só</span></div>
+<div id="cap20" class="clip cap" data-start="20.34" data-duration="1.13" data-track-index="9"><span class="capin">8 minutos até</span></div>
+<div id="cap21" class="clip cap" data-start="21.49" data-duration="0.59" data-track-index="9"><span class="capin">a Terra.</span></div>
+<div id="cap22" class="clip cap" data-start="22.34" data-duration="1.17" data-track-index="9"><span class="capin">Atravessou o céu,</span></div>
+<div id="cap23" class="clip cap" data-start="23.52" data-duration="0.82" data-track-index="9"><span class="capin">as nuvens…</span></div>
+<div id="cap24" class="clip cap" data-start="24.52" data-duration="0.61" data-track-index="9"><span class="capin">e entrou no</span></div>
+<div id="cap25" class="clip cap" data-start="25.14" data-duration="0.84" data-track-index="9"><span class="capin">olho de alguém.</span></div>
+<div id="cap26" class="clip cap" data-start="26.00" data-duration="0.56" data-track-index="9"><span class="capin">Quem sabe,</span></div>
+<div id="cap27" class="clip cap" data-start="26.56" data-duration="0.53" data-track-index="9"><span class="capin">no seu.</span></div>
+<div id="cap28" class="clip cap" data-start="27.46" data-duration="0.37" data-track-index="9"><span class="capin">Então,</span></div>
+<div id="cap29" class="clip cap" data-start="27.84" data-duration="0.93" data-track-index="9"><span class="capin">quando sentir o</span></div>
+<div id="cap30" class="clip cap" data-start="28.78" data-duration="0.81" data-track-index="9"><span class="capin">sol no rosto,</span></div>
+<div id="cap31" class="clip cap" data-start="29.60" data-duration="0.99" data-track-index="9"><span class="capin">lembra: essa luz</span></div>
+<div id="cap32" class="clip cap" data-start="30.60" data-duration="1.12" data-track-index="9"><span class="capin">viajou milhares de</span></div>
+<div id="cap33" class="clip cap" data-start="31.73" data-duration="1.01" data-track-index="9"><span class="capin">anos até você.</span></div>
+<div id="cap34" class="clip cap" data-start="33.07" data-duration="1.19" data-track-index="9"><span class="capin">Quer mais histórias</span></div>
+<div id="cap35" class="clip cap" data-start="34.27" data-duration="0.37" data-track-index="9"><span class="capin">assim?</span></div>
+<div id="cap36" class="clip cap" data-start="34.64" data-duration="0.64" data-track-index="9"><span class="capin">Comenta!</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="36.20" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="36.20" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = {"intro": 0, "centro": 3.346, "esbarra": 7.692, "milhares": 14.886, "rapido": 18.406, "ceu": 22.294, "olho": 24.47, "lembra": 27.412, "cta": 33.015}, DUR = 36.20;
+const {cl, ss, lerp} = B3;
+// v08 historinha: a viagem da Lumi (foton) do centro do Sol ate o seu olho
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+const starsP = B3.stars(scene, 81, 2000);
+scene.add(new THREE.AmbientLight(0x8890aa, .7));
+const key = new THREE.DirectionalLight(0xfff1dd, 2.0); key.position.set(-5,4,8); scene.add(key);
+const P0 = toWorld(504, 860);
+const lumi = B3.character(0xfff1a0, "255,235,140", .35); scene.add(lumi.group);
+// plasma do centro do Sol
+const plasma = new THREE.Mesh(new THREE.SphereGeometry(30,64,32), new THREE.MeshBasicMaterial({map:B3.planetTex(82,[[60,18,0],[140,60,5],[200,120,30],[235,175,80]],5,10), side:THREE.BackSide})); scene.add(plasma);
+// particulas apertadas (o "transito" no centro do Sol)
+const N = 520, pr = B3.rng(83), pSeed = Array.from({length:N},()=>[pr()*8-4, pr()*8-4, pr()*6-4.5, pr()*6.28]);
+const parts = new THREE.InstancedMesh(new THREE.SphereGeometry(.07,10,6), new THREE.MeshBasicMaterial({color:0xffb347}), N); scene.add(parts);
+const m4 = new THREE.Matrix4();
+// caminho aleatorio (seed) com leve deriva para fora
+const path = [new THREE.Vector3()]; {const r=B3.rng(84); for(let i=0;i<70;i++){ const d=new THREE.Vector3(r()*2-1,r()*2-1,(r()*2-1)*.4).normalize().multiplyScalar(.38); d.x+=.035; d.y+=.02; path.push(path[i].clone().add(d)); }}
+const lineGeo = new THREE.BufferGeometry().setFromPoints(path); const walk = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({color:0xfff6c0, transparent:true, opacity:.85})); scene.add(walk);
+const bump = B3.glow("255,255,255", .9, 0); scene.add(bump);
+function along(p){ const i=Math.min(path.length-2, Math.floor(p)), f=p-i; return path[i].clone().lerp(path[i+1], f); }
+// Sol (vista de fora) e Terra
+const sun = new THREE.Group(); scene.add(sun);
+sun.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,32), new THREE.MeshBasicMaterial({color:0xffcf5a})), B3.glow("255,190,80", 4.5, .9));
+const sunPath = new THREE.Line(new THREE.BufferGeometry().setFromPoints(path.map(v=>v.clone().multiplyScalar(.075))), new THREE.LineBasicMaterial({color:0xffffff})); sun.add(sunPath); sunPath.position.z = 1.02;
+const earth = B3.sphere(.35, B3.planetTex(85,[[18,55,130],[28,85,165],[70,135,75],[150,150,90]],0,0,{blobs:true,ice:true})); scene.add(earth); earth.add(B3.glow("110,170,255", 1.1, .6));
+const streak = Array.from({length:12},(_,i)=>{const s=B3.glow("255,240,170", .55*(1-i/14), .7*(1-i/12)); scene.add(s); return s;});
+// nuvens
+const clouds = new THREE.Group(); scene.add(clouds); {const r=B3.rng(86), mat=new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
+  for(let c=0;c<9;c++){ const g=new THREE.Group(); for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.35+r()*.35,20,12),mat); m.position.set((i-2.5)*.38, r()*.25, r()*.3); g.add(m);} g.userData={x:(r()*2-1)*1.6, y:(c-4)*1.5, z:-r()*2-1.5}; g.scale.setScalar(.45+r()*.35); clouds.add(g);} }
+// olho gigante
+const eye = new THREE.Group(); scene.add(eye);
+const irisTex = (()=>{const cv=document.createElement("canvas");cv.width=cv.height=512;const g=cv.getContext("2d");const gr=g.createRadialGradient(256,256,40,256,256,256);gr.addColorStop(0,"#3b2208");gr.addColorStop(.45,"#7a4a1a");gr.addColorStop(.8,"#4f7a3a");gr.addColorStop(1,"#1d2a12");g.fillStyle=gr;g.fillRect(0,0,512,512);
+  const r=B3.rng(87);g.strokeStyle="rgba(255,230,160,.25)";for(let i=0;i<220;i++){const a=r()*6.283;g.lineWidth=1+r()*2;g.beginPath();g.moveTo(256+Math.cos(a)*70,256+Math.sin(a)*70);g.lineTo(256+Math.cos(a)*(180+r()*70),256+Math.sin(a)*(180+r()*70));g.stroke()}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const sclera = new THREE.Mesh(new THREE.SphereGeometry(2.0,64,32), new THREE.MeshStandardMaterial({color:0xf6f2ec, roughness:.35})); eye.add(sclera);
+const iris = new THREE.Mesh(new THREE.CircleGeometry(.95,64), new THREE.MeshBasicMaterial({map:irisTex})); iris.position.z = 2.005; eye.add(iris);
+const pupil = new THREE.Mesh(new THREE.CircleGeometry(.42,64), new THREE.MeshBasicMaterial({color:0x050505})); pupil.position.z = 2.01; eye.add(pupil);
+const gleam = new THREE.Mesh(new THREE.CircleGeometry(.13,24), new THREE.MeshBasicMaterial({color:0xffffff})); gleam.position.set(.35,.38,2.015); eye.add(gleam);
+// final: crianca no sol
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40,64), new THREE.MeshBasicMaterial({color:0x3a2a1a})); ground.rotation.x = -Math.PI/2; scene.add(ground);
+const kid = B3.kid(0x1a120c); scene.add(kid); const bigSun = B3.glow("255,210,120", 7, 1); scene.add(bigSun);
+function only(list){ [plasma,parts,walk,bump,sun,earth,clouds,eye,ground,kid,bigSun].forEach(o=>o.visible=list.includes(o)); streak.forEach(s=>s.visible=list.includes("streak")); }
+function render(t){
+  const sc = Object.keys(S).filter(k=>S[k]<=t).sort((a,b)=>S[b]-S[a])[0] || "intro";
+  let camPos = BASE.clone(), look = new THREE.Vector3(), sz = 1, o = {};
+  scene.background.set(0x03040a); starsP.visible = true; lumi.group.visible = true; lumi.group.position.copy(P0); lumi.group.rotation.set(0,0,0);
+  const crowd = (center, jit)=>{ for(let i=0;i<N;i++){const s=pSeed[i]; m4.makeTranslation(center.x+s[0]+Math.sin(t*3+s[3])*jit, center.y+s[1]+Math.cos(t*2.6+s[3])*jit, center.z+s[2]); parts.setMatrixAt(i,m4);} parts.instanceMatrix.needsUpdate=true; };
+  if(sc==="intro"){ only([plasma]); starsP.visible=false; sz=1.6; o.happy=true; plasma.rotation.y=t*.05; camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="centro"){ only([plasma,parts]); starsP.visible=false; crowd(P0, .08); sz=.55; const k=ss((t-S.centro)/2); camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(4,6.5,k))); look.copy(P0); }
+  if(sc==="esbarra"){ only([plasma,parts,walk,bump]); starsP.visible=false; const k=t-S.esbarra, p=Math.min(path.length-1.01, k*3.2);
+    const pos = along(p).add(P0); lumi.group.position.copy(pos); walk.position.copy(P0); lineGeo.setDrawRange(0, Math.floor(p)+1);
+    const fr = p%1; bump.position.copy(path[Math.floor(p)]).add(P0); bump.material.opacity = Math.max(0,.9-fr*3); o.wide = fr<.25;
+    crowd(P0, .05); sz=.45; camPos.copy(pos).add(new THREE.Vector3(0,0,6)); look.copy(pos); }
+  if(sc==="milhares"){ only([sun]); const k=ss((t-S.milhares)/1.2); sun.position.copy(P0); sun.scale.setScalar(lerp(.5,1.15,k)); sun.position.y -= .35; sun.rotation.set(0,0,0);
+    const end = path[path.length-1].clone().multiplyScalar(.075*sun.scale.x); lumi.group.position.copy(sun.position).add(end).add(new THREE.Vector3(0,0,1.3)); sz=.28; o.happy=true;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="rapido"){ only([sun,earth,"streak"]); const k=cl((t-S.rapido-.5)/2.6); sun.scale.setScalar(.85); sun.position.copy(P0).add(new THREE.Vector3(-1.35,.95,0)); sunPath.visible=false;
+    earth.position.copy(P0).add(new THREE.Vector3(.95,-1.0,0)); earth.rotation.y=t*.3;
+    const a = sun.position.clone().add(new THREE.Vector3(.9,-.55,0)), b = earth.position.clone().add(new THREE.Vector3(-.35,.22,0));
+    lumi.group.position.lerpVectors(a,b,ss(k)); streak.forEach((s,i)=>s.position.lerpVectors(a,b,Math.max(0,ss(k)-.03*i))); sz=.32; o.happy=k>.95;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  else sunPath.visible = true;
+  if(sc==="ceu"){ only([clouds]); scene.background.set(0x7cc0ff); starsP.visible=false; const k=t-S.ceu;
+    clouds.children.forEach(g=>{g.position.set(P0.x+g.userData.x, P0.y+g.userData.y + k*1.6 - 1, P0.z+g.userData.z)}); clouds.position.y = 0;
+    sz=.45; o.happy=true; lumi.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*2)*.3,0,.5)); camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="olho"){ only([eye]); scene.background.set(0x2a1a14); starsP.visible=false; const k=(t-S.olho)/(S.lembra-S.olho);
+    eye.position.copy(P0); eye.rotation.set(0,0,0); eye.scale.setScalar(.62); const kk=ss(k*1.3);
+    lumi.group.position.copy(P0).add(new THREE.Vector3(lerp(1.2,0,kk), lerp(1.1,0,kk), lerp(4.2,1.3,kk))); sz=lerp(.45,.06,kk); lumi.group.visible = kk<.97;
+    pupil.scale.setScalar(lerp(1.15,.55,ss((k-.55)*3))); camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(7,5.2,kk))); look.copy(P0); }
+  if(sc==="lembra"||sc==="cta"){ only([ground,kid,bigSun]); scene.background.set(0xf0a35e); starsP.visible=false;
+    const gy=P0.y-1.9; ground.position.set(P0.x,gy,P0.z); kid.position.set(P0.x-.7,gy,P0.z-.3); kid.rotation.y=0;
+    bigSun.position.copy(P0).add(new THREE.Vector3(1.2,1.3,-3)); bigSun.scale.setScalar(6+.3*Math.sin(t*2));
+    lumi.group.visible = sc==="cta"; sz=.6; lumi.group.position.copy(P0).add(new THREE.Vector3(.8,-.4+.12*Math.sin(t*3),1)); lumi.group.rotation.z=.25*Math.sin(t*4); o.happy=true;
+    camPos.copy(P0).add(new THREE.Vector3(0,.2,7)); look.copy(P0).add(new THREE.Vector3(0,.2,0)); }
+  lumi.group.scale.setScalar(sz);
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  lumi.update(t, cam, o);
+  renderer.render(scene, cam);
+}
+
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+tl.fromTo("#a1",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#a2",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#b1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},3.40);
+tl.fromTo("#b2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},5.30);
+tl.fromTo("#c1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},12.65);
+tl.fromTo("#c2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},13.62);
+tl.fromTo("#d1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},14.99);
+tl.fromTo({n:0},{n:0},{n:10000,duration:2.20,ease:"power2.out",onUpdate:function(){document.querySelector("#d-n").textContent=this.targets()[0].n.toFixed(0).replace(".",",")}},15.09);
+tl.fromTo("#d2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},16.03);
+tl.set("#d-n",{textContent:"+10.000"},17.34);
+tl.fromTo("#e1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},18.46);
+tl.fromTo("#e2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},19.42);
+tl.fromTo({n:0},{n:0},{n:8,duration:1.40,ease:"power2.out",onUpdate:function(){document.querySelector("#e-n").textContent=this.targets()[0].n.toFixed(0).replace(".",",")}},19.52);
+tl.fromTo("#f1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},22.34);
+tl.fromTo("#g1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},24.52);
+tl.fromTo("#g2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},25.20);
+tl.fromTo("#h1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},29.65);
+tl.fromTo("#h2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},29.65);
+tl.fromTo("#h3",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},31.79);
+tl.fromTo("#i1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},33.06);
+tl.fromTo("#i2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},33.27);
+tl.fromTo("#i3",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},33.91);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.87);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},1.85);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.40);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},4.26);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.00);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.25);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.92);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.74);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.79);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.59);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},10.76);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.62);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.60);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.57);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},14.94);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.98);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.66);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},18.46);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.37);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.34);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.49);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.34);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.52);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.52);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},25.14);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.00);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.56);
+tl.fromTo("#cap28 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},27.46);
+tl.fromTo("#cap29 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},27.84);
+tl.fromTo("#cap30 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},28.78);
+tl.fromTo("#cap31 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},29.60);
+tl.fromTo("#cap32 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},30.60);
+tl.fromTo("#cap33 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},31.73);
+tl.fromTo("#cap34 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},33.07);
+tl.fromTo("#cap35 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},34.27);
+tl.fromTo("#cap36 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},34.64);
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

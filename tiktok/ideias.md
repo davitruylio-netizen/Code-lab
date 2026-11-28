@@ -6,11 +6,16 @@ Marque `[x]` quando virar vídeo. Pedidos dos comentários entram no topo.
 - (nenhum ainda)
 
 ## Séries
+- **Historinhas com personagem** (v07 Fê, v08 Lumi): "Era uma vez…" + personagem B3.character + final que liga ao espectador
 - **E se…?** (formato que funcionou melhor no começo)
 - **Planetas estranhos**
 - **O céu da sua janela**
 
 ## Ideias
+- [x] Historinha: A viagem do Fê (átomo de ferro) — v07
+- [x] Historinha: A longa viagem da Lumi (fóton do Sol) — v08
+- [ ] Historinha: a gota d'água que veio do espaço (água da Terra trazida por asteroides/cometas)
+- [ ] Historinha: o grão de poeira que virou estrela cadente
 - [x] Você é feito de estrelas (o ferro do sangue vem de supernovas) — v01
 - [x] Algumas estrelas que você vê já morreram (a luz é o passado; Betelgeuse) — v02 (2D)
 - [x] Em Vênus, um dia dura mais que um ano — v03 (3D)

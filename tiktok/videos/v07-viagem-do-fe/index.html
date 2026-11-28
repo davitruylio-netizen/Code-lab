@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<script src="assets/base3d.js"></script>
+<style>
+/* Modelo 3D generico: a cena 3D de cada video vem em // v07 historinha: a viagem do Fe (atomo de ferro) da estrela ate o seu sangue
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+const starsP = B3.stars(scene, 71, 2200);
+scene.add(new THREE.AmbientLight(0x667088, .6));
+const key = new THREE.DirectionalLight(0xfff1dd, 2.2); key.position.set(-5,4,8); scene.add(key);
+const P0 = toWorld(504, 860);
+const fe = B3.character(0xffa040, "255,150,60", .35); scene.add(fe.group);
+// plasma (dentro da estrela)
+const plasma = new THREE.Mesh(new THREE.SphereGeometry(30,64,32), new THREE.MeshBasicMaterial({map:B3.planetTex(72,[[70,10,0],[160,50,5],[220,110,30],[245,170,80]],6,9), side:THREE.BackSide}));
+scene.add(plasma);
+// estrela gigante (casca translucida + nucleo)
+const star = new THREE.Group(); scene.add(star); star.position.copy(P0);
+const shell = new THREE.Mesh(new THREE.SphereGeometry(2.2,64,32), new THREE.MeshBasicMaterial({color:0xff7a2a, transparent:true, opacity:.28, depthWrite:false}));
+star.add(shell, B3.glow("255,120,40", 9, .8), B3.glow("255,230,170", 2.6, 1));
+// supernova: flash + casca de pontos
+const flash = B3.glow("255,255,255", 30, 0); scene.add(flash); flash.position.copy(P0);
+const shellPts = (()=>{const r=B3.rng(73),n=2500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*6.283,b=Math.acos(2*r()-1);p[i*3]=Math.sin(b)*Math.cos(a);p[i*3+1]=Math.sin(b)*Math.sin(a);p[i*3+2]=Math.cos(b)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0x9fd0ff,size:3,sizeAttenuation:false,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}))})();
+scene.add(shellPts); shellPts.position.copy(P0);
+// rastro do Fe
+const trail = Array.from({length:14},(_,i)=>{const s=B3.glow("255,160,70", .5*(1-i/16), .6*(1-i/14)); scene.add(s); return s;});
+// nebulosa girando -> Sol e planetas
+const disk = (()=>{const r=B3.rng(74),n=4000,p=new Float32Array(n*3),c=new Float32Array(n*3),seed=[];for(let i=0;i<n;i++){const rr=.3+Math.pow(r(),.7)*3.2,a=r()*6.283;seed.push([rr,a,(r()-.5)*.12]);const k=rr/3.5;c[i*3]=1;c[i*3+1]=.55+.4*k;c[i*3+2]=.3+.6*k}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("color",new THREE.BufferAttribute(c,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3,vertexColors:true,sizeAttenuation:false,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));pts.userData.seed=seed;return pts})();
+const nebula = new THREE.Group(); scene.add(nebula); nebula.add(disk); nebula.position.copy(P0); nebula.rotation.x = .95;
+const sunN = B3.glow("255,220,150", 3, 0); nebula.add(sunN);
+const planets = [[.9,.07,0x9a8f84],[1.4,.1,0xd8b073],[2.0,.11,0x3f8cff],[2.7,.09,0xc8643a]].map(([r,s,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,24,12),new THREE.MeshStandardMaterial({color:c}));m.userData.r=r;nebula.add(m);return m});
+// Terra
+const earth = B3.sphere(1.0, B3.planetTex(75,[[18,55,130],[28,85,165],[70,135,75],[150,150,90]],0,0,{blobs:true,ice:true})); scene.add(earth); earth.position.copy(P0);
+const earthGlow = B3.glow("110,170,255", 3, .6); earth.add(earthGlow);
+const fire = Array.from({length:10},(_,i)=>{const s=B3.glow(i<4?"255,240,180":"255,110,30", .9-i*.06, .8-i*.07); scene.add(s); return s;});
+// rocha, agua, folha
+const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1,1), new THREE.MeshStandardMaterial({color:0x8a8178, flatShading:true, transparent:true, opacity:.55, roughness:1}));
+const waterB = new THREE.Mesh(new THREE.SphereGeometry(1.1,48,24), new THREE.MeshStandardMaterial({color:0x4fb3ff, transparent:true, opacity:.45, roughness:.1}));
+const leaf = new THREE.Group(); {const l=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshStandardMaterial({color:0x4caf50,transparent:true,opacity:.55}));l.scale.set(1.4,.75,.12);leaf.add(l);
+  const v=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.6,8),new THREE.MeshBasicMaterial({color:0x2e7d32}));v.rotation.z=Math.PI/2;leaf.add(v); leaf.rotation.z=.4;}
+[rock,waterB,leaf].forEach(o=>{scene.add(o);o.position.copy(P0)});
+// sangue: globulos vermelhos
+const cellGeo = new THREE.TorusGeometry(.42,.24,20,48), cellMat = new THREE.MeshStandardMaterial({color:0xc62828, roughness:.5, emissive:0x3a0000});
+const cells = Array.from({length:16},(_,i)=>{const m=new THREE.Mesh(cellGeo,cellMat); scene.add(m); return m});
+const cellR = B3.rng(76), cellSeed = cells.map(()=>[cellR()*10-5, (cellR()-.5)*3.6, -cellR()*4, cellR()*6.28, .6+cellR()*.6]);
+const o2 = Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,16,8),new THREE.MeshStandardMaterial({color:0x7fd7ff,emissive:0x1a5a8a})); scene.add(m); return m});
+// ceu da familia: chao + crianca + estrela piscando
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40,64), new THREE.MeshBasicMaterial({color:0x1a1f33})); ground.rotation.x = -Math.PI/2; scene.add(ground);
+const kid = B3.kid(); scene.add(kid);
+const friend = B3.character(0xfff6d8, "255,240,200", .16); scene.add(friend.group);
+function only(list){ [plasma,star,flash,shellPts,nebula,earth,rock,waterB,leaf,ground,kid,friend.group].forEach(o=>o.visible=list.includes(o));
+  trail.forEach(s=>s.visible=list.includes("trail")); fire.forEach(s=>s.visible=list.includes("fire")); cells.concat(o2).forEach(c=>c.visible=list.includes("cells")); }
+function render(t){
+  const sc = Object.keys(S).filter(k=>S[k]<=t).sort((a,b)=>S[b]-S[a])[0] || "intro";
+  let camPos = BASE.clone(), look = new THREE.Vector3(), feScale = 1, o = {};
+  scene.background.set(0x03040a); starsP.visible = true;
+  fe.group.position.copy(P0); fe.group.rotation.set(0,0,0);
+  if(sc==="intro"){ only([plasma]); starsP.visible=false; feScale = 1.6; plasma.rotation.y = t*.05; o.happy = true;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="nasceu"){ only([star]); const k = ss((t-S.nasceu)/2.4); feScale = lerp(1.2,.45,k);
+    camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(2.6,9,k))); look.copy(P0); shell.scale.setScalar(1); }
+  if(sc==="ultimos"){ only([star]); const k = (t-S.ultimos)/(S.nova-S.ultimos); feScale=.45; o.wide = k>.45;
+    const sh = .97 + .06*Math.sin(t*30)*ss(k); star.scale.setScalar(lerp(1,.62,ss(k))*sh); camPos.copy(P0).add(new THREE.Vector3(.05*Math.sin(t*41)*k,0,9)); look.copy(P0); }
+  if(sc==="nova"){ only([flash,shellPts,"trail"]); const k=t-S.nova; flash.material.opacity = Math.max(0,1-k*1.6); flash.scale.setScalar(10+k*30);
+    shellPts.scale.setScalar(.5+k*3.2); shellPts.material.opacity = Math.max(0,1-k*.35); o.wide=true;
+    fe.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*2)*.6, k*.2, k*1.5)); fe.group.rotation.z = k*6; feScale=.7;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,9)); look.copy(P0); }
+  if(sc==="viagem"){ only(["trail"]); const k=t-S.viagem; starsP.rotation.y = k*.08; starsP.rotation.x = k*.03; feScale=.8; o.happy=k>1.6;
+    fe.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*1.3)*.35, Math.sin(k*2.1)*.18, 0)); camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="nuvem"){ only([nebula]); const k=(t-S.nuvem)/(S.terra-S.nuvem), kk=ss(k);
+    const pos=disk.geometry.attributes.position, seed=disk.userData.seed;
+    for(let i=0;i<seed.length;i++){const s=seed[i], r=s[0]*lerp(1,.55,kk), a=s[1]+ (t-S.nuvem)*1.6/Math.pow(s[0],1.5); pos.setXYZ(i,Math.cos(a)*r,s[2],Math.sin(a)*r)} pos.needsUpdate=true;
+    sunN.material.opacity = kk; sunN.scale.setScalar(.5+2.5*kk); nebula.rotation.y = t*.1;
+    planets.forEach((p,i)=>{p.visible = k>.55; const a=(t-S.nuvem)*1.6/Math.pow(p.userData.r,1.5)+i*1.7; p.position.set(Math.cos(a)*p.userData.r,0,Math.sin(a)*p.userData.r)});
+    feScale=.4; fe.group.position.copy(P0).add(new THREE.Vector3(lerp(1.25,.8,kk), lerp(1.05,.45,kk), .5)); camPos.copy(P0).add(new THREE.Vector3(0,1.2,7.5)); look.copy(P0); }
+  if(sc==="terra"){ only([earth,"fire"]); const k=(t-S.terra)/(S.rochas-S.terra); earth.rotation.y = t*.2; feScale=.45; o.wide = k<.7;
+    const start = P0.clone().add(new THREE.Vector3(1.3,2.0,1)), end = P0.clone().add(new THREE.Vector3(.45,.55,.85));
+    fe.group.position.lerpVectors(start,end,ss(Math.min(1,k*1.15))); fire.forEach((s,i)=>{s.position.lerpVectors(start,end,Math.max(0,ss(Math.min(1,k*1.15))-.035*i)); s.visible = k<.9;});
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="rochas"){ const L7 = S.sangue - S.rochas, k=(t-S.rochas)/L7, which = k<.36?rock:k<.68?waterB:leaf; only([which]);
+    which.rotation.y = t*.6; which.rotation.x = .3; if(which===waterB) waterB.scale.set(1+.06*Math.sin(t*6),1-.06*Math.sin(t*6),1);
+    scene.background.set(which===rock?0x14110e:which===waterB?0x04182c:0x0b1a0b); feScale=.55; o.happy=true; camPos.copy(P0).add(new THREE.Vector3(0,0,6.5)); look.copy(P0); }
+  if(sc==="sangue"){ only(["cells"]); scene.background.set(0x2a0306); starsP.visible=false; const k=t-S.sangue;
+    cells.forEach((c,i)=>{const s=cellSeed[i]; let x=((s[0]+k*s[4]*1.4+5)%10+10)%10-5; c.position.set(P0.x+x, P0.y+s[1], P0.z+s[2]-1); c.rotation.set(s[3]+k*.4, s[3]*1.3+k*.3, 0);});
+    cells[0].position.copy(P0); cells[0].rotation.set(.2, Math.sin(k)*.3, 0); cells[0].scale.setScalar(1.6);
+    o2.forEach((b,i)=>{const a=i*1.57+k*1.2; b.position.copy(P0).add(new THREE.Vector3(Math.cos(a)*.95, Math.sin(a)*.95*.6, .55));});
+    feScale=.42; fe.group.position.copy(P0).add(new THREE.Vector3(0,0,.45)); o.happy=true; camPos.copy(P0).add(new THREE.Vector3(0,0,6)); look.copy(P0); }
+  if(sc==="familia"||sc==="cta"){ only([ground,kid,friend.group]); scene.background.set(0x060818);
+    const gy = P0.y - 1.9; ground.position.set(P0.x, gy, P0.z); kid.position.set(P0.x-1.0, gy, P0.z-.6); kid.scale.setScalar(1.0);
+    friend.group.position.copy(P0).add(new THREE.Vector3(1.1, 1.5, -1.5)); friend.update(t+1.3, cam, {happy:true});
+    camPos.copy(P0).add(new THREE.Vector3(0,.2,7)); look.copy(P0).add(new THREE.Vector3(0,.2,0));
+    fe.group.visible = sc==="cta"; feScale=.75; fe.group.position.copy(P0).add(new THREE.Vector3(.75, -.35+.12*Math.sin(t*3), 1.2)); fe.group.rotation.z = .25*Math.sin(t*4); o.happy=true; }
+  else fe.group.visible = true;
+  fe.group.scale.setScalar(feScale);
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  fe.update(t, cam, o);
+  renderer.render(scene, cam);
+}
+ */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; --cool:#7fb4ff; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.85)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:92px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)} .hot{color:var(--hot)} .cool{color:var(--cool)}
+.num{font-size:116px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:50px;color:var(--ink)}
+.card{font-size:38px;font-weight:800;background:rgba(3,4,10,.72);padding:16px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5);text-shadow:none}
+.pill{margin-top:16px;font-size:58px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.low{position:absolute;left:0;width:768px;display:flex;justify-content:center}
+#h1{font-size:54px}
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="38.60" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="38.60" data-track-index="1"></canvas>
+<div id="sc-intro" class="clip scene" data-start="0.00" data-duration="3.16" data-track-index="2"><div class="t-m" id="a1">A viagem do</div><div class="t-xl gold" id="a2">Fê</div></div>
+<div id="sc-nasceu" class="clip scene" data-start="3.16" data-duration="4.59" data-track-index="2"><div class="t-m" id="b1">nasceu no coração de</div><div class="t-l gold" id="b2">uma estrela gigante</div></div>
+<div id="sc-ultimos" class="clip scene" data-start="7.75" data-duration="4.28" data-track-index="2"><div class="t-m" id="c1">a estrela não aguentou…</div></div>
+<div id="sc-nova" class="clip scene" data-start="12.03" data-duration="2.33" data-track-index="2"><div class="t-xl cool" id="d1">SUPERNOVA!</div></div>
+<div id="sc-viagem" class="clip scene" data-start="14.36" data-duration="3.49" data-track-index="2"><div class="t-m" id="e1">sozinho pelo espaço</div><div class="t-l gold" id="e2">milhões de anos</div></div>
+<div id="sc-nuvem" class="clip scene" data-start="17.85" data-duration="4.70" data-track-index="2"><div class="t-m" id="f1">uma nuvem girando virou</div><div class="t-l gold" id="f2">o Sol e os planetas</div></div>
+<div id="sc-terra" class="clip scene" data-start="22.55" data-duration="2.34" data-track-index="2"><div class="t-m" id="g1">um planetinha</div><div class="t-l cool" id="g2">azul</div></div>
+<div id="sc-rochas" class="clip scene" data-start="24.90" data-duration="2.47" data-track-index="2"><div class="t-l" id="h1"><span id="h-r">rochas</span> · <span id="h-a">rios</span> · <span id="h-p">plantas</span></div></div>
+<div id="sc-sangue" class="clip scene" data-start="27.37" data-duration="3.82" data-track-index="2"><div class="t-m" id="i1">hoje ele tá</div><div class="t-l hot" id="i2">no seu sangue</div></div>
+<div id="sc-familia" class="clip scene" data-start="31.18" data-duration="3.75" data-track-index="2"><div class="t-m" id="j1">dá um oi pras estrelas</div><div class="t-l gold" id="j2">são da família</div></div>
+<div id="sc-cta" class="clip scene" data-start="34.93" data-duration="3.67" data-track-index="2"><div class="t-l" id="k1">Qual história</div><div class="t-l gold" id="k2">você quer depois?</div><div class="pill" id="k3">comenta ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="0.70" data-track-index="9"><span class="capin">Era uma vez</span></div>
+<div id="cap1" class="clip cap" data-start="0.91" data-duration="0.70" data-track-index="9"><span class="capin">um átomo de</span></div>
+<div id="cap2" class="clip cap" data-start="1.62" data-duration="1.22" data-track-index="9"><span class="capin">ferro chamado Fê.</span></div>
+<div id="cap3" class="clip cap" data-start="3.21" data-duration="0.78" data-track-index="9"><span class="capin">Ele nasceu no</span></div>
+<div id="cap4" class="clip cap" data-start="4.00" data-duration="0.84" data-track-index="9"><span class="capin">coração de uma</span></div>
+<div id="cap5" class="clip cap" data-start="4.85" data-duration="0.96" data-track-index="9"><span class="capin">estrela gigante,</span></div>
+<div id="cap6" class="clip cap" data-start="5.82" data-duration="1.02" data-track-index="9"><span class="capin">quente demais pra</span></div>
+<div id="cap7" class="clip cap" data-start="6.86" data-duration="0.68" data-track-index="9"><span class="capin">imaginar.</span></div>
+<div id="cap8" class="clip cap" data-start="7.80" data-duration="0.54" data-track-index="9"><span class="capin">Fê foi um</span></div>
+<div id="cap9" class="clip cap" data-start="8.35" data-duration="0.78" data-track-index="9"><span class="capin">dos últimos a</span></div>
+<div id="cap10" class="clip cap" data-start="9.14" data-duration="0.66" data-track-index="9"><span class="capin">nascer ali.</span></div>
+<div id="cap11" class="clip cap" data-start="9.81" data-duration="0.72" data-track-index="9"><span class="capin">Depois dele,</span></div>
+<div id="cap12" class="clip cap" data-start="10.54" data-duration="0.78" data-track-index="9"><span class="capin">a estrela não</span></div>
+<div id="cap13" class="clip cap" data-start="11.33" data-duration="0.68" data-track-index="9"><span class="capin">aguentou…</span></div>
+<div id="cap14" class="clip cap" data-start="12.08" data-duration="1.09" data-track-index="9"><span class="capin">e explodiu numa</span></div>
+<div id="cap15" class="clip cap" data-start="13.18" data-duration="0.86" data-track-index="9"><span class="capin">supernova!</span></div>
+<div id="cap16" class="clip cap" data-start="14.41" data-duration="1.08" data-track-index="9"><span class="capin">Fê viajou sozinho</span></div>
+<div id="cap17" class="clip cap" data-start="15.51" data-duration="0.76" data-track-index="9"><span class="capin">pelo espaço,</span></div>
+<div id="cap18" class="clip cap" data-start="16.28" data-duration="0.89" data-track-index="9"><span class="capin">por milhões de</span></div>
+<div id="cap19" class="clip cap" data-start="17.18" data-duration="0.45" data-track-index="9"><span class="capin">anos.</span></div>
+<div id="cap20" class="clip cap" data-start="17.90" data-duration="0.79" data-track-index="9"><span class="capin">Até cair numa</span></div>
+<div id="cap21" class="clip cap" data-start="18.70" data-duration="0.73" data-track-index="9"><span class="capin">nuvem de gás</span></div>
+<div id="cap22" class="clip cap" data-start="19.44" data-duration="0.79" data-track-index="9"><span class="capin">que começou a</span></div>
+<div id="cap23" class="clip cap" data-start="20.24" data-duration="0.36" data-track-index="9"><span class="capin">girar…</span></div>
+<div id="cap24" class="clip cap" data-start="20.61" data-duration="0.54" data-track-index="9"><span class="capin">e virou o</span></div>
+<div id="cap25" class="clip cap" data-start="21.16" data-duration="0.48" data-track-index="9"><span class="capin">Sol e os</span></div>
+<div id="cap26" class="clip cap" data-start="21.65" data-duration="0.68" data-track-index="9"><span class="capin">planetas.</span></div>
+<div id="cap27" class="clip cap" data-start="22.60" data-duration="0.74" data-track-index="9"><span class="capin">Fê foi parar</span></div>
+<div id="cap28" class="clip cap" data-start="23.35" data-duration="1.38" data-track-index="9"><span class="capin">num planetinha azul.</span></div>
+<div id="cap29" class="clip cap" data-start="24.95" data-duration="1.22" data-track-index="9"><span class="capin">Passou por rochas,</span></div>
+<div id="cap30" class="clip cap" data-start="26.18" data-duration="0.33" data-track-index="9"><span class="capin">rios,</span></div>
+<div id="cap31" class="clip cap" data-start="26.52" data-duration="0.68" data-track-index="9"><span class="capin">plantas…</span></div>
+<div id="cap32" class="clip cap" data-start="27.42" data-duration="0.40" data-track-index="9"><span class="capin">e hoje,</span></div>
+<div id="cap33" class="clip cap" data-start="27.82" data-duration="0.51" data-track-index="9"><span class="capin">ele tá no</span></div>
+<div id="cap34" class="clip cap" data-start="28.35" data-duration="0.63" data-track-index="9"><span class="capin">seu sangue,</span></div>
+<div id="cap35" class="clip cap" data-start="28.99" data-duration="1.15" data-track-index="9"><span class="capin">levando oxigênio pro</span></div>
+<div id="cap36" class="clip cap" data-start="30.15" data-duration="0.71" data-track-index="9"><span class="capin">seu corpo.</span></div>
+<div id="cap37" class="clip cap" data-start="31.23" data-duration="0.94" data-track-index="9"><span class="capin">Quando olhar pras</span></div>
+<div id="cap38" class="clip cap" data-start="32.18" data-duration="0.77" data-track-index="9"><span class="capin">estrelas hoje,</span></div>
+<div id="cap39" class="clip cap" data-start="32.97" data-duration="0.49" data-track-index="9"><span class="capin">dá um oi.</span></div>
+<div id="cap40" class="clip cap" data-start="33.47" data-duration="0.60" data-track-index="9"><span class="capin">Elas são da</span></div>
+<div id="cap41" class="clip cap" data-start="34.09" data-duration="0.58" data-track-index="9"><span class="capin">família.</span></div>
+<div id="cap42" class="clip cap" data-start="34.98" data-duration="1.04" data-track-index="9"><span class="capin">Qual história você</span></div>
+<div id="cap43" class="clip cap" data-start="36.03" data-duration="1.04" data-track-index="9"><span class="capin">quer ouvir depois?</span></div>
+<div id="cap44" class="clip cap" data-start="37.08" data-duration="0.60" data-track-index="9"><span class="capin">Comenta!</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="38.60" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="38.60" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = {"intro": 0, "nasceu": 3.16, "ultimos": 7.752, "nova": 12.03, "viagem": 14.364, "nuvem": 17.853, "terra": 22.554, "rochas": 24.896, "sangue": 27.366, "familia": 31.181, "cta": 34.933}, DUR = 38.60;
+const {cl, ss, lerp} = B3;
+// v07 historinha: a viagem do Fe (atomo de ferro) da estrela ate o seu sangue
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+const starsP = B3.stars(scene, 71, 2200);
+scene.add(new THREE.AmbientLight(0x667088, .6));
+const key = new THREE.DirectionalLight(0xfff1dd, 2.2); key.position.set(-5,4,8); scene.add(key);
+const P0 = toWorld(504, 860);
+const fe = B3.character(0xffa040, "255,150,60", .35); scene.add(fe.group);
+// plasma (dentro da estrela)
+const plasma = new THREE.Mesh(new THREE.SphereGeometry(30,64,32), new THREE.MeshBasicMaterial({map:B3.planetTex(72,[[70,10,0],[160,50,5],[220,110,30],[245,170,80]],6,9), side:THREE.BackSide}));
+scene.add(plasma);
+// estrela gigante (casca translucida + nucleo)
+const star = new THREE.Group(); scene.add(star); star.position.copy(P0);
+const shell = new THREE.Mesh(new THREE.SphereGeometry(2.2,64,32), new THREE.MeshBasicMaterial({color:0xff7a2a, transparent:true, opacity:.28, depthWrite:false}));
+star.add(shell, B3.glow("255,120,40", 9, .8), B3.glow("255,230,170", 2.6, 1));
+// supernova: flash + casca de pontos
+const flash = B3.glow("255,255,255", 30, 0); scene.add(flash); flash.position.copy(P0);
+const shellPts = (()=>{const r=B3.rng(73),n=2500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*6.283,b=Math.acos(2*r()-1);p[i*3]=Math.sin(b)*Math.cos(a);p[i*3+1]=Math.sin(b)*Math.sin(a);p[i*3+2]=Math.cos(b)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0x9fd0ff,size:3,sizeAttenuation:false,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}))})();
+scene.add(shellPts); shellPts.position.copy(P0);
+// rastro do Fe
+const trail = Array.from({length:14},(_,i)=>{const s=B3.glow("255,160,70", .5*(1-i/16), .6*(1-i/14)); scene.add(s); return s;});
+// nebulosa girando -> Sol e planetas
+const disk = (()=>{const r=B3.rng(74),n=4000,p=new Float32Array(n*3),c=new Float32Array(n*3),seed=[];for(let i=0;i<n;i++){const rr=.3+Math.pow(r(),.7)*3.2,a=r()*6.283;seed.push([rr,a,(r()-.5)*.12]);const k=rr/3.5;c[i*3]=1;c[i*3+1]=.55+.4*k;c[i*3+2]=.3+.6*k}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("color",new THREE.BufferAttribute(c,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3,vertexColors:true,sizeAttenuation:false,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));pts.userData.seed=seed;return pts})();
+const nebula = new THREE.Group(); scene.add(nebula); nebula.add(disk); nebula.position.copy(P0); nebula.rotation.x = .95;
+const sunN = B3.glow("255,220,150", 3, 0); nebula.add(sunN);
+const planets = [[.9,.07,0x9a8f84],[1.4,.1,0xd8b073],[2.0,.11,0x3f8cff],[2.7,.09,0xc8643a]].map(([r,s,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,24,12),new THREE.MeshStandardMaterial({color:c}));m.userData.r=r;nebula.add(m);return m});
+// Terra
+const earth = B3.sphere(1.0, B3.planetTex(75,[[18,55,130],[28,85,165],[70,135,75],[150,150,90]],0,0,{blobs:true,ice:true})); scene.add(earth); earth.position.copy(P0);
+const earthGlow = B3.glow("110,170,255", 3, .6); earth.add(earthGlow);
+const fire = Array.from({length:10},(_,i)=>{const s=B3.glow(i<4?"255,240,180":"255,110,30", .9-i*.06, .8-i*.07); scene.add(s); return s;});
+// rocha, agua, folha
+const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1,1), new THREE.MeshStandardMaterial({color:0x8a8178, flatShading:true, transparent:true, opacity:.55, roughness:1}));
+const waterB = new THREE.Mesh(new THREE.SphereGeometry(1.1,48,24), new THREE.MeshStandardMaterial({color:0x4fb3ff, transparent:true, opacity:.45, roughness:.1}));
+const leaf = new THREE.Group(); {const l=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshStandardMaterial({color:0x4caf50,transparent:true,opacity:.55}));l.scale.set(1.4,.75,.12);leaf.add(l);
+  const v=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.6,8),new THREE.MeshBasicMaterial({color:0x2e7d32}));v.rotation.z=Math.PI/2;leaf.add(v); leaf.rotation.z=.4;}
+[rock,waterB,leaf].forEach(o=>{scene.add(o);o.position.copy(P0)});
+// sangue: globulos vermelhos
+const cellGeo = new THREE.TorusGeometry(.42,.24,20,48), cellMat = new THREE.MeshStandardMaterial({color:0xc62828, roughness:.5, emissive:0x3a0000});
+const cells = Array.from({length:16},(_,i)=>{const m=new THREE.Mesh(cellGeo,cellMat); scene.add(m); return m});
+const cellR = B3.rng(76), cellSeed = cells.map(()=>[cellR()*10-5, (cellR()-.5)*3.6, -cellR()*4, cellR()*6.28, .6+cellR()*.6]);
+const o2 = Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,16,8),new THREE.MeshStandardMaterial({color:0x7fd7ff,emissive:0x1a5a8a})); scene.add(m); return m});
+// ceu da familia: chao + crianca + estrela piscando
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40,64), new THREE.MeshBasicMaterial({color:0x1a1f33})); ground.rotation.x = -Math.PI/2; scene.add(ground);
+const kid = B3.kid(); scene.add(kid);
+const friend = B3.character(0xfff6d8, "255,240,200", .16); scene.add(friend.group);
+function only(list){ [plasma,star,flash,shellPts,nebula,earth,rock,waterB,leaf,ground,kid,friend.group].forEach(o=>o.visible=list.includes(o));
+  trail.forEach(s=>s.visible=list.includes("trail")); fire.forEach(s=>s.visible=list.includes("fire")); cells.concat(o2).forEach(c=>c.visible=list.includes("cells")); }
+function render(t){
+  const sc = Object.keys(S).filter(k=>S[k]<=t).sort((a,b)=>S[b]-S[a])[0] || "intro";
+  let camPos = BASE.clone(), look = new THREE.Vector3(), feScale = 1, o = {};
+  scene.background.set(0x03040a); starsP.visible = true;
+  fe.group.position.copy(P0); fe.group.rotation.set(0,0,0);
+  if(sc==="intro"){ only([plasma]); starsP.visible=false; feScale = 1.6; plasma.rotation.y = t*.05; o.happy = true;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="nasceu"){ only([star]); const k = ss((t-S.nasceu)/2.4); feScale = lerp(1.2,.45,k);
+    camPos.copy(P0).add(new THREE.Vector3(0,0,lerp(2.6,9,k))); look.copy(P0); shell.scale.setScalar(1); }
+  if(sc==="ultimos"){ only([star]); const k = (t-S.ultimos)/(S.nova-S.ultimos); feScale=.45; o.wide = k>.45;
+    const sh = .97 + .06*Math.sin(t*30)*ss(k); star.scale.setScalar(lerp(1,.62,ss(k))*sh); camPos.copy(P0).add(new THREE.Vector3(.05*Math.sin(t*41)*k,0,9)); look.copy(P0); }
+  if(sc==="nova"){ only([flash,shellPts,"trail"]); const k=t-S.nova; flash.material.opacity = Math.max(0,1-k*1.6); flash.scale.setScalar(10+k*30);
+    shellPts.scale.setScalar(.5+k*3.2); shellPts.material.opacity = Math.max(0,1-k*.35); o.wide=true;
+    fe.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*2)*.6, k*.2, k*1.5)); fe.group.rotation.z = k*6; feScale=.7;
+    camPos.copy(P0).add(new THREE.Vector3(0,0,9)); look.copy(P0); }
+  if(sc==="viagem"){ only(["trail"]); const k=t-S.viagem; starsP.rotation.y = k*.08; starsP.rotation.x = k*.03; feScale=.8; o.happy=k>1.6;
+    fe.group.position.copy(P0).add(new THREE.Vector3(Math.sin(k*1.3)*.35, Math.sin(k*2.1)*.18, 0)); camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="nuvem"){ only([nebula]); const k=(t-S.nuvem)/(S.terra-S.nuvem), kk=ss(k);
+    const pos=disk.geometry.attributes.position, seed=disk.userData.seed;
+    for(let i=0;i<seed.length;i++){const s=seed[i], r=s[0]*lerp(1,.55,kk), a=s[1]+ (t-S.nuvem)*1.6/Math.pow(s[0],1.5); pos.setXYZ(i,Math.cos(a)*r,s[2],Math.sin(a)*r)} pos.needsUpdate=true;
+    sunN.material.opacity = kk; sunN.scale.setScalar(.5+2.5*kk); nebula.rotation.y = t*.1;
+    planets.forEach((p,i)=>{p.visible = k>.55; const a=(t-S.nuvem)*1.6/Math.pow(p.userData.r,1.5)+i*1.7; p.position.set(Math.cos(a)*p.userData.r,0,Math.sin(a)*p.userData.r)});
+    feScale=.4; fe.group.position.copy(P0).add(new THREE.Vector3(lerp(1.25,.8,kk), lerp(1.05,.45,kk), .5)); camPos.copy(P0).add(new THREE.Vector3(0,1.2,7.5)); look.copy(P0); }
+  if(sc==="terra"){ only([earth,"fire"]); const k=(t-S.terra)/(S.rochas-S.terra); earth.rotation.y = t*.2; feScale=.45; o.wide = k<.7;
+    const start = P0.clone().add(new THREE.Vector3(1.3,2.0,1)), end = P0.clone().add(new THREE.Vector3(.45,.55,.85));
+    fe.group.position.lerpVectors(start,end,ss(Math.min(1,k*1.15))); fire.forEach((s,i)=>{s.position.lerpVectors(start,end,Math.max(0,ss(Math.min(1,k*1.15))-.035*i)); s.visible = k<.9;});
+    camPos.copy(P0).add(new THREE.Vector3(0,0,7)); look.copy(P0); }
+  if(sc==="rochas"){ const L7 = S.sangue - S.rochas, k=(t-S.rochas)/L7, which = k<.36?rock:k<.68?waterB:leaf; only([which]);
+    which.rotation.y = t*.6; which.rotation.x = .3; if(which===waterB) waterB.scale.set(1+.06*Math.sin(t*6),1-.06*Math.sin(t*6),1);
+    scene.background.set(which===rock?0x14110e:which===waterB?0x04182c:0x0b1a0b); feScale=.55; o.happy=true; camPos.copy(P0).add(new THREE.Vector3(0,0,6.5)); look.copy(P0); }
+  if(sc==="sangue"){ only(["cells"]); scene.background.set(0x2a0306); starsP.visible=false; const k=t-S.sangue;
+    cells.forEach((c,i)=>{const s=cellSeed[i]; let x=((s[0]+k*s[4]*1.4+5)%10+10)%10-5; c.position.set(P0.x+x, P0.y+s[1], P0.z+s[2]-1); c.rotation.set(s[3]+k*.4, s[3]*1.3+k*.3, 0);});
+    cells[0].position.copy(P0); cells[0].rotation.set(.2, Math.sin(k)*.3, 0); cells[0].scale.setScalar(1.6);
+    o2.forEach((b,i)=>{const a=i*1.57+k*1.2; b.position.copy(P0).add(new THREE.Vector3(Math.cos(a)*.95, Math.sin(a)*.95*.6, .55));});
+    feScale=.42; fe.group.position.copy(P0).add(new THREE.Vector3(0,0,.45)); o.happy=true; camPos.copy(P0).add(new THREE.Vector3(0,0,6)); look.copy(P0); }
+  if(sc==="familia"||sc==="cta"){ only([ground,kid,friend.group]); scene.background.set(0x060818);
+    const gy = P0.y - 1.9; ground.position.set(P0.x, gy, P0.z); kid.position.set(P0.x-1.0, gy, P0.z-.6); kid.scale.setScalar(1.0);
+    friend.group.position.copy(P0).add(new THREE.Vector3(1.1, 1.5, -1.5)); friend.update(t+1.3, cam, {happy:true});
+    camPos.copy(P0).add(new THREE.Vector3(0,.2,7)); look.copy(P0).add(new THREE.Vector3(0,.2,0));
+    fe.group.visible = sc==="cta"; feScale=.75; fe.group.position.copy(P0).add(new THREE.Vector3(.75, -.35+.12*Math.sin(t*3), 1.2)); fe.group.rotation.z = .25*Math.sin(t*4); o.happy=true; }
+  else fe.group.visible = true;
+  fe.group.scale.setScalar(feScale);
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  fe.update(t, cam, o);
+  renderer.render(scene, cam);
+}
+
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+tl.fromTo("#a1",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#a2",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#b1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},3.21);
+tl.fromTo("#b2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},4.90);
+tl.fromTo("#c1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},9.86);
+tl.fromTo("#d1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},12.18);
+tl.fromTo("#e1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},14.41);
+tl.fromTo("#e2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},16.33);
+tl.fromTo("#f1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},17.90);
+tl.fromTo("#f2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},20.66);
+tl.fromTo("#g1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},22.60);
+tl.fromTo("#g2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},23.40);
+tl.fromTo("#h-r",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},25.10);
+tl.fromTo("#h-a",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},26.23);
+tl.fromTo("#h-p",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},26.57);
+tl.fromTo("#i1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},27.42);
+tl.fromTo("#i2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},27.87);
+tl.fromTo("#j1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},31.23);
+tl.fromTo("#j2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},33.52);
+tl.fromTo("#k1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},34.98);
+tl.fromTo("#k2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},35.18);
+tl.fromTo("#k3",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},35.83);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.91);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},1.62);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.21);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},4.00);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},4.85);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.82);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.86);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.80);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.35);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.14);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.81);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},10.54);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.33);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.08);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.18);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},14.41);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.51);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.28);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.18);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.90);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},18.70);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.44);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.24);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.61);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.16);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.65);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.60);
+tl.fromTo("#cap28 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.35);
+tl.fromTo("#cap29 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.95);
+tl.fromTo("#cap30 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.18);
+tl.fromTo("#cap31 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.52);
+tl.fromTo("#cap32 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},27.42);
+tl.fromTo("#cap33 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},27.82);
+tl.fromTo("#cap34 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},28.35);
+tl.fromTo("#cap35 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},28.99);
+tl.fromTo("#cap36 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},30.15);
+tl.fromTo("#cap37 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},31.23);
+tl.fromTo("#cap38 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},32.18);
+tl.fromTo("#cap39 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},32.97);
+tl.fromTo("#cap40 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},33.47);
+tl.fromTo("#cap41 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},34.09);
+tl.fromTo("#cap42 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},34.98);
+tl.fromTo("#cap43 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},36.03);
+tl.fromTo("#cap44 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},37.08);
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

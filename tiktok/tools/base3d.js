@@ -52,5 +52,37 @@ window.B3 = (function () {
     }
     return { renderer, scene, cam, BASE, toWorld };
   }
-  return { W, H, rng, cl, ss, lerp, noise, planetTex, glowTex, glow, sphere, stars, setup };
+  // personagem: bolinha brilhante com olhos que piscam e sorriso. update(t, cam, {wide, happy})
+  function character(hex, rgbGlow, size = .35) {
+    const g = new THREE.Group(), face = new THREE.Group(); g.add(face);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 24), new THREE.MeshBasicMaterial({ color: hex }));
+    face.add(core); const halo = glow(rgbGlow, size * 6, .9); g.add(halo);
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff }), black = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    const eyes = [-1, 1].map(sx => { const e = new THREE.Group(); const w = new THREE.Mesh(new THREE.SphereGeometry(size * .28, 24, 12), white); e.add(w);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(size * .15, 16, 8), black); p.position.z = size * .2; e.add(p);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(size * .05, 8, 6), white); sh.position.set(size * .05, size * .06, size * .33); e.add(sh);
+      e.position.set(sx * size * .36, size * .18, size * .82); face.add(e); return e; });
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(size * .22, size * .045, 8, 24, Math.PI), black);
+    smile.rotation.z = Math.PI; smile.position.set(0, -size * .2, size * .93); face.add(smile);
+    function update(t, cam, o = {}) {
+      face.lookAt(cam.position);  // sempre olhando para a camera
+      const ph = (t + (o.seed || 0)) % 3.3, blink = ph < .14 ? Math.max(.08, Math.abs(ph - .07) / .07) : 1;
+      const wide = o.wide ? 1.45 : 1;
+      eyes.forEach(e => e.scale.set(wide, wide * blink, wide));
+      smile.visible = !o.wide; smile.scale.setScalar(o.happy ? 1.35 : 1);
+      halo.material.opacity = .75 + .15 * Math.sin(t * 4);
+    }
+    return { group: g, core, halo, update };
+  }
+  // silhueta simples de crianca (planos pretos), de frente para +z
+  function kid(hex = 0x050508) {
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: hex });
+    const head = new THREE.Mesh(new THREE.CircleGeometry(.32, 40), m); head.position.y = 1.55; g.add(head);
+    const body = new THREE.Mesh(new THREE.PlaneGeometry(.62, .95), m); body.position.y = .85; g.add(body);
+    const bodyTop = new THREE.Mesh(new THREE.CircleGeometry(.31, 32), m); bodyTop.position.y = 1.3; g.add(bodyTop);
+    [-.17, .17].forEach(x => { const l = new THREE.Mesh(new THREE.PlaneGeometry(.18, .5), m); l.position.set(x, .2, 0); g.add(l); });
+    const arm = new THREE.Mesh(new THREE.PlaneGeometry(.14, .62), m); arm.position.set(.42, 1.3, 0); arm.rotation.z = -2.4; g.add(arm);
+    return g;
+  }
+  return { W, H, rng, cl, ss, lerp, noise, planetTex, glowTex, glow, sphere, stars, setup, character, kid };
 })();
