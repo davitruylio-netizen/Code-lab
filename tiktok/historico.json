@@ -29,8 +29,13 @@
   "hipotese": "Estilo 2D ilustrado + CTA de escolha (SIM/NÃO) => mais comentários que v01",
   "duracao_s": 28.6,
   "arquivo": "tiktok/publicados/v02-estrelas-mortas.mp4",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-11-30T18:00:00-03:00",
+  "metricool": {
+   "id": 445739359,
+   "uuid": "7466549164009737870",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=7466549164009737870"
+  },
   "tiktok_video_id": null,
   "metricas": null
  },
@@ -44,8 +49,13 @@
   "hipotese": "Estilo 3D + gancho de paradoxo => maior tempo médio assistido que v01/v02",
   "duracao_s": 27.6,
   "arquivo": "tiktok/publicados/v03-venus-3d.mp4",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-01T18:00:00-03:00",
+  "metricool": {
+   "id": 445739401,
+   "uuid": "-8444768790490363727",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-8444768790490363727"
+  },
   "tiktok_video_id": null,
   "metricas": null
  }

@@ -30,7 +30,7 @@ Este é o roteiro de trabalho que a tarefa diária agendada segue. Cada execuç�
    - **2D chapado**: `tools/template_v02_2d.html` + `videos/v02-*/build.py` (ilustração flat, cores sólidas)
    - **3D**: `tools/template_v03_3d.html` + `videos/v03-*/build.py` (three.js local em `tools/lib/` — o CDN do three é bloqueado; o build copia o arquivo para `assets/`)
    - Legendas sempre via `tools/legendas.py`. No roteiro, use `"legenda"` com algarismos quando a fala tiver números por extenso.
-8. **Vídeo**: carregar a skill `/hyperframes`. Partir de `tools/template_v01.html` e do `build.py` da v01, mas **criar visuais próprios para o tema** (canvas com sementes fixas, cenas por frase). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
+8. **Vídeo**: carregar a skill `/hyperframes`. Partir do template e do `build.py` do estilo escolhido, mas **criar visuais próprios para o tema** (sementes fixas, cenas por frase; recursos externos ficam em `assets/`, porque CDNs além do gsap podem estar bloqueados). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
    - `$HF check --json` → zero erros
    - `$HF snapshot --at ...` → olhar o contact sheet
    - `$HF render --output ../../publicados/vNN-slug.mp4`
