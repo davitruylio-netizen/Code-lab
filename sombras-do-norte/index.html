@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sombras do Norte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#090c11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus+SC&family=Noto+Sans+Runic&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="cb-protan"><feColorMatrix type="matrix" values="1 0 0 0 0  -0.255 1.255 0 0 0  0.303 -0.545 1.242 0 0  0 0 0 1 0"/></filter>
+  <filter id="cb-deutan"><feColorMatrix type="matrix" values="1 0 0 0 0  -0.438 1.438 0 0 0  0.262 -0.562 1.3 0 0  0 0 0 1 0"/></filter>
+  <filter id="cb-tritan"><feColorMatrix type="matrix" values="1 0 0 0 0  0.035 1.532 -0.567 0 0  0.035 -0.51 1.475 0 0  0 0 0 1 0"/></filter>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-save" viewBox="0 0 40 40"><g class="ring"><circle cx="20" cy="20" r="16" fill="none" stroke="#c9a45c" stroke-width="1.5" stroke-dasharray="6 4"/></g><text x="20" y="26" text-anchor="middle" font-size="16" fill="#ffb66b" font-family="Noto Sans Runic, serif">ᚱ</text></symbol>
+</svg>
+
+<div id="root" data-mode="black">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- Abertura -->
+  <section class="screen" id="scr-splash" aria-label="Abertura">
+    <div class="splash-step" id="splash-1">
+      <div class="studio-mark">CODE LAB</div>
+      <div class="studio-sub">estúdio apresenta</div>
+    </div>
+    <div class="splash-step" id="splash-2" hidden>
+      <svg class="save-glyph" aria-hidden="true"><use href="#i-save"/></svg>
+      <p class="splash-notice">Quando este símbolo girar no canto da tela, o jogo está salvando o seu progresso. Não feche a página enquanto ele aparecer.</p>
+    </div>
+    <div class="splash-step" id="splash-3" hidden>
+      <p class="splash-notice">Este jogo contém luzes piscantes, violência estilizada e neve em excesso. Para ajustar efeitos visuais, abra <b>Opções › Acessibilidade</b>.</p>
+    </div>
+    <div class="skip-hint">Toque ou pressione qualquer tecla para pular</div>
+  </section>
+
+  <!-- Tela de título -->
+  <section class="screen" id="scr-title" hidden aria-label="Tela de título">
+    <div class="logo">
+      <svg class="emblem" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7edf0"/><stop offset=".55" stop-color="#8c9aa3"/><stop offset="1" stop-color="#4b565e"/></linearGradient>
+          <path id="ringpath" d="M100,100 m-79,0 a79,79 0 1,1 158,0 a79,79 0 1,1 -158,0"/>
+          <g id="axe">
+            <rect x="97" y="40" width="6" height="128" rx="2" fill="#6d4a2a"/>
+            <rect x="96" y="70" width="8" height="3" fill="#c9a45c"/><rect x="96" y="150" width="8" height="10" fill="#3a2716"/>
+            <path d="M103,48 C116,48 128,42 137,32 C145,56 146,84 139,104 C131,94 119,86 103,82 Z" fill="url(#steel)" stroke="#20262b" stroke-width="1.5"/>
+            <path d="M110,56 C118,56 126,52 131,46" fill="none" stroke="#20262b" stroke-width="1" opacity=".6"/>
+          </g>
+        </defs>
+        <circle cx="100" cy="100" r="94" fill="#0c1118" stroke="#c9a45c" stroke-width="2"/>
+        <circle cx="100" cy="100" r="68" fill="none" stroke="#c9a45c" stroke-width="1" opacity=".6"/>
+        <g class="runering"><text font-family="Noto Sans Runic, serif" font-size="13" fill="#c9a45c" letter-spacing="3"><textPath href="#ringpath">ᛊᚲᚢᚷᚷᚨᚱ ᚾᛟᚱᚦᚱᛊ ᛫ ᛖᛁᚱᚨ ᚢᛚᚠᛊᛞᛟᛏᛏᛁᚱ ᛫ ᚺᚨᛚᛟᚷᚨᛚᚨᚾᛞ ᛫ ᛞᚱᛖᚾᚷᚱ ᛫</textPath></text></g>
+        <g transform="rotate(-34 100 100)"><use href="#axe"/></g>
+        <g transform="translate(200 0) scale(-1 1) rotate(-34 100 100)"><use href="#axe"/></g>
+        <circle cx="100" cy="112" r="15" fill="#1a222c" stroke="#c9a45c" stroke-width="1.5"/>
+        <text x="100" y="119" text-anchor="middle" font-family="Noto Sans Runic, serif" font-size="19" fill="#ffb66b">ᚱ</text>
+      </svg>
+      <h1 class="logo-title">Sombras <span class="of">do</span> Norte</h1>
+      <div class="logo-runes" aria-hidden="true">ᛊᚲᚢᚷᚷᚨᚱ ᚾᛟᚱᚦᚱᛊ</div>
+      <div class="logo-tag">A saga de Eira Ulfsdóttir · Hálogaland, 872</div>
+      <div class="press-any" id="press-any">Pressione qualquer tecla</div>
+    </div>
+    <div class="title-foot"><span>© 2026 Code Lab · Jogo original em desenvolvimento</span><span class="version">v0.1.0 · menu</span></div>
+  </section>
+
+  <!-- Menu principal -->
+  <section class="screen" id="scr-main" hidden aria-label="Menu principal">
+    <header class="topbar">
+      <div class="profile">
+        <div class="avatar"><img src="assets/eira/frente.webp" alt=""></div>
+        <div>
+          <div class="profile-name">Eira Ulfsdóttir</div>
+          <div class="profile-meta"><span>Nível 23 · Sombra Veterana</span><span class="honor">Honra <span class="honor-bar"><i></i></span></span></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="world-clock" id="world-clock"></div>
+        <button class="icon-btn" data-act="mute" aria-label="Ligar ou desligar o som"><svg><use href="#i-sound"/></svg></button>
+        <button class="icon-btn" data-act="fullscreen" aria-label="Tela cheia"><svg><use href="#i-full"/></svg></button>
+      </div>
+    </header>
+    <div class="main-body">
+      <div class="main-left">
+        <div class="mini-logo"><span class="t">Sombras do Norte</span><span class="r" aria-hidden="true">ᛊᚲᚢᚷᚷᚨᚱ ᚾᛟᚱᚦᚱᛊ</span></div>
+        <nav><ul class="menu-list" id="main-menu"></ul></nav>
+        <div class="menu-desc" id="main-desc" aria-live="polite"></div>
+      </div>
+      <aside class="main-right" id="main-right"></aside>
+    </div>
+    <footer class="hints" data-hints></footer>
+  </section>
+
+  <section class="screen" id="scr-new" hidden aria-label="Novo jogo"></section>
+  <section class="screen" id="scr-load" hidden aria-label="Carregar jogo"></section>
+  <section class="screen" id="scr-options" hidden aria-label="Opções"></section>
+  <section class="screen" id="scr-codex" hidden aria-label="Códice"></section>
+  <section class="screen" id="scr-ach" hidden aria-label="Conquistas"></section>
+  <section class="screen" id="scr-credits" hidden aria-label="Créditos"></section>
+  <section class="screen" id="scr-loading" hidden aria-label="Carregando"></section>
+  <section class="screen" id="scr-prologue" hidden aria-label="Prólogo"></section>
+
+  <div id="modal-host"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div class="saving" id="saving" hidden><svg aria-hidden="true"><use href="#i-save"/></svg><span>Salvando</span></div>
+</div>
+
+<script src="menu.js"></script>
+</body>
+</html>
