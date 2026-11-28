@@ -98,11 +98,14 @@ html,body{height:100%;margin:0;background:#0b0908;color:var(--ink);font-family:v
     </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 (() => {
 "use strict";
-const CAPTURE = !!window.__CAPTURE;
+const CAPTURE = !!window.__CAPTURE; if(CAPTURE) window.THREE=THREE;
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 const LOWQ = !window.__HQ && (isTouch || (navigator.hardwareConcurrency||8) <= 4);
@@ -443,6 +446,130 @@ const player=new THREE.Group(); const pp={pos:new THREE.Vector3(CRASH.x-30,0,CRA
   ["armL","armR","legL","legR"].forEach(k=>player.add(player.userData[k]));
   player.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); scene.add(player); }
 pp.pos.y=heightAt(pp.pos.x,pp.pos.z);
+// ---------------- personagem do usuario: malha com esqueleto + clipes de captura de movimento (Mesh2Motion, CC0) ----------------
+const HERO={ready:false, mixer:null, A:{}, phase:0, oneShot:null, oneT:0, lockT:0, air:false};
+const CLIPS=["idle-a","idle-hurt","walk","jog","sprint","jump-start","jump-air","jump-land","pick-up","interact","hit-chest","death-a","victory"];
+// velocidades naturais de cada ciclo em m/s (estimativas; a fase do passo segue a distancia percorrida)
+const GAIT={walk:{v:1.45},jog:{v:3.4},sprint:{v:6.4}};
+function heroColors(mesh){
+  const g=mesh.geometry, pos=g.attributes.position, si=g.attributes.skinIndex, sw=g.attributes.skinWeight, nor=g.attributes.normal, n=pos.count;
+  const bones=mesh.skeleton.bones, names=bones.map(b=>b.name);
+  mesh.updateMatrixWorld(true); bones.forEach(b=>b.updateMatrixWorld(true));
+  const bw=name=>{ const b=bones[names.indexOf(name)]; return new THREE.Vector3().setFromMatrixPosition(b.matrixWorld); };
+  const head=bw("head"), neck=bw("neck_01"), pelvis=bw("pelvis"), sp3=bw("spine_03");
+  const ua={l:[bw("upperarm_l"),bw("lowerarm_l")],r:[bw("upperarm_r"),bw("lowerarm_r")]}, calfL=bw("calf_l"), footL=bw("foot_l");
+  const col=new Float32Array(n*3), region=new Uint8Array(n), v=new THREE.Vector3(), m=new THREE.Matrix4();
+  // cores (lineares) do personagem das referencias
+  const C={skin:[.62,.33,.2], shirt:[.018,.016,.015], cuff:[.32,.3,.29], jeans:[.06,.1,.2], belt:[.16,.085,.045], boot:[.2,.11,.06], hair:[.05,.03,.02], beard:[.12,.07,.045], lip:[.5,.22,.16]};
+  const bindPos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld); bindPos.set([v.x,v.y,v.z],i*3);
+    let best=0,bi=0; const W4=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)], I4=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)]; for(let k=0;k<4;k++){ if(W4[k]>best){best=W4[k];bi=I4[k];} }
+    const nm=names[bi]||""; let c=C.skin, r=0;
+    if(/head|neck/.test(nm)){ const dy=v.y-head.y, dz=v.z-head.z;
+      if(dy>.075*S_H||(dz<-.03*S_H&&dy>-.02*S_H)) { c=C.hair; r=1; }
+      else if(dz>.04*S_H&&dy<-.02*S_H&&dy>-.13*S_H&&/head/.test(nm)) { c=C.beard; r=2; }
+      if(/neck/.test(nm)&&v.y<neck.y-.01*S_H) { c=C.shirt; r=3; } }
+    else if(/spine|clavicle/.test(nm)) { c=C.shirt; r=3; if(v.y<pelvis.y+.11*S_H&&v.y>pelvis.y+.045*S_H) { c=C.belt; r=6; } }
+    else if(/upperarm/.test(nm)){ const s=nm.endsWith("_l")?ua.l:ua.r, ax=s[1].clone().sub(s[0]), t=v.clone().sub(s[0]).dot(ax)/ax.lengthSq();
+      if(t<.48){ c=C.shirt; r=3; } else if(t<.58){ c=C.cuff; r=4; } }
+    else if(/pelvis|thigh/.test(nm)){ c=C.jeans; r=5; if(v.y>pelvis.y+.045*S_H) { c=C.belt; r=6; } }
+    else if(/calf/.test(nm)){ c=C.jeans; r=5; if(v.y<footL.y+.09*S_H) { c=C.boot; r=7; } }
+    else if(/foot|ball/.test(nm)){ c=C.boot; r=7; }
+    const nz=r>=3?(.9+.2*Math.random()):1; col.set([c[0]*nz,c[1]*nz,c[2]*nz],i*3); region[i]=r; }
+  g.setAttribute("color",new THREE.BufferAttribute(col,3));
+  return {region,bindPos,head,neck,pelvis,sp3};
+}
+let S_H=1;
+function placeOn(bone,obj,worldPos,worldQuat){ bone.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(bone.matrixWorld).invert();
+  const p=worldPos.clone().applyMatrix4(inv); const bq=new THREE.Quaternion(); bone.matrixWorld.decompose(new THREE.Vector3(),bq,new THREE.Vector3());
+  obj.position.copy(p); obj.quaternion.copy(bq.invert().multiply(worldQuat||new THREE.Quaternion())); const bs=new THREE.Vector3(); bone.matrixWorld.decompose(new THREE.Vector3(),new THREE.Quaternion(),bs); obj.scale.divide(bs); bone.add(obj); }
+function buildHero(base, clips){
+  const root=base.scene; let mesh=null; root.traverse(o=>{ if(o.isSkinnedMesh&&!mesh) mesh=o; });
+  // escala para 1,80 m, pes no chao, olhando para +z
+  mesh.geometry.computeBoundingBox(); const gb=mesh.geometry.boundingBox; const sc=1.8/(gb.max.y-gb.min.y); root.scale.setScalar(sc); root.position.y=-gb.min.y*sc; root.updateMatrixWorld(true); S_H=1;
+  const info=heroColors(mesh);
+  const skinMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0});
+  mesh.material=skinMat; mesh.castShadow=true; mesh.receiveShadow=true; mesh.frustumCulled=false;
+  // colete: camada inflada do torso, aberta na frente, com o mesmo esqueleto
+  { const g=mesh.geometry, idx=g.index.array, pos=g.attributes.position, nor=g.attributes.normal, keep=[];
+    const isVest=i=>{ const r=info.region[i]; if(r!==3) return false; const x=info.bindPos[i*3], z=info.bindPos[i*3+2], y=info.bindPos[i*3+1];
+      if(y>info.neck.y-.02) return false; if(z>info.sp3.z+.04&&Math.abs(x-info.sp3.x)<.07) return false; return true; };
+    for(let t=0;t<idx.length;t+=3){ if(isVest(idx[t])&&isVest(idx[t+1])&&isVest(idx[t+2])) keep.push(idx[t],idx[t+1],idx[t+2]); }
+    const vg=g.clone(); vg.setIndex(keep); const p=vg.attributes.position, nn=vg.attributes.normal, inv=1/mesh.matrixWorld.getMaxScaleOnAxis();
+    for(let i=0;i<p.count;i++){ p.setXYZ(i,p.getX(i)+nn.getX(i)*.016*inv,p.getY(i)+nn.getY(i)*.016*inv,p.getZ(i)+nn.getZ(i)*.016*inv); }
+    const vc=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const q=.85+.3*Math.random(); vc.set([.095*q,.056*q,.036*q],i*3); } vg.setAttribute("color",new THREE.BufferAttribute(vc,3));
+    const vest=new THREE.SkinnedMesh(vg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide}));
+    vest.bind(mesh.skeleton,mesh.bindMatrix); vest.castShadow=true; vest.frustumCulled=false; mesh.parent.add(vest); }
+  const bones=mesh.skeleton.bones, B=n=>bones.find(b=>b.name===n);
+  const headB=B("head"), hp=info.head; const fwd=new THREE.Vector3(0,0,1);
+  // cabelo cheio e baguncado: touca + mais de 200 mechas curtas
+  { const r=rng(77), hc=[0x1c120b,0x24170d,0x150d07], hairMs=hc.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+    const C0=hp.clone().add(new THREE.Vector3(0,.05,-.008));
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.104,28,18,0,Math.PI*2,0,1.72),hairMs[0]); cap.scale.set(1.06,.86,1.1); cap.castShadow=true;
+    placeOn(headB,cap,C0,new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42,0,0)));
+    const cone=new THREE.ConeGeometry(.018,.052,5); cone.translate(0,.02,0);
+    for(let i=0,t=0;i<230&&t<2000;t++){ const th=r()*Math.PI*2, ph=Math.acos(1-r()*1.35); const dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+      if((dir.z>.5&&dir.y<.62)||(dir.z<-.35&&dir.y<.45)) continue;
+      const p=C0.clone().add(new THREE.Vector3(dir.x*.104,dir.y*.086,dir.z*.11));
+      const out=dir.clone().add(new THREE.Vector3((r()-.5)*.7,.15+r()*.35,(r()-.5)*.5-.08)).normalize();
+      const m=new THREE.Mesh(cone,hairMs[i%3]); const s=.6+r()*.6; m.scale.set(s,s*(.6+r()*.7),s); m.castShadow=i%4===0;
+      placeOn(headB,m,p,new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),out)); i++; } }
+  { const beardM=new THREE.MeshStandardMaterial({color:0x2e1c10,roughness:.95}), skinM=new THREE.MeshStandardMaterial({color:0xc97a52,roughness:.55});
+    const beard=new THREE.Mesh(new THREE.SphereGeometry(.074,28,14,-.25,Math.PI+.5,Math.PI*.58,Math.PI*.34),beardM); beard.scale.set(1.0,1.05,1.02);
+    placeOn(headB,beard,hp.clone().add(new THREE.Vector3(0,.022,.018)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-Math.PI/2,0)));
+    const must=new THREE.Mesh(new THREE.CapsuleGeometry(.008,.04,4,8),beardM); placeOn(headB,must,hp.clone().add(new THREE.Vector3(0,-.002,.094)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI/2)));
+    for(const sx of [-1,1]){ const sb=new THREE.Mesh(new THREE.BoxGeometry(.014,.05,.03),beardM); placeOn(headB,sb,hp.clone().add(new THREE.Vector3(sx*.083,.035,.02))); }
+    const nose=new THREE.Mesh(new THREE.ConeGeometry(.013,.034,10),skinM); placeOn(headB,nose,hp.clone().add(new THREE.Vector3(0,.018,.1)),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2.4,0,0))); }
+  // olhos, sobrancelhas e barba por cima
+  { const white=new THREE.MeshStandardMaterial({color:0xe8e2da,roughness:.3}), iris=new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:.2}), brow=new THREE.MeshStandardMaterial({color:0x140c06,roughness:.9});
+    for(const sx of [-1,1]){ const e=new THREE.Mesh(new THREE.SphereGeometry(.0135,14,10),white); placeOn(headB,e,hp.clone().add(new THREE.Vector3(sx*.033,.032,.085)));
+      const ir=new THREE.Mesh(new THREE.SphereGeometry(.0075,10,8),iris); placeOn(headB,ir,hp.clone().add(new THREE.Vector3(sx*.033,.032,.097)));
+      const b=new THREE.Mesh(new THREE.BoxGeometry(.034,.008,.012),brow); placeOn(headB,b,hp.clone().add(new THREE.Vector3(sx*.034,.052,.09)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,sx*-.12))); } }
+  // capuz atras do pescoco e fivela do cinto
+  { const hoodM=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.95}); const hood=new THREE.Mesh(new THREE.TorusGeometry(.085,.032,10,24,Math.PI*1.25),hoodM);
+    placeOn(B("spine_03"),hood,info.neck.clone().add(new THREE.Vector3(0,-.035,-.035)),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2+.35,0,Math.PI*1.12))); hood.castShadow=true;
+    const buckle=new THREE.Mesh(new THREE.BoxGeometry(.06,.042,.012),new THREE.MeshStandardMaterial({color:0xb8b2a8,metalness:.85,roughness:.3}));
+    placeOn(B("pelvis"),buckle,info.pelvis.clone().add(new THREE.Vector3(0,.075,.135))); }
+  // clipes: mesmos nomes de ossos que o modelo (retarget exato, 0 graus de erro)
+  const mixer=new THREE.AnimationMixer(root);
+  CLIPS.forEach((n,i)=>{ const c=clips[i].animations[0]; if(!c) return; c.name=n;
+    c.tracks=c.tracks.filter(t=>!/^root\.position|\.scale$/.test(t.name));   // sem deslocamento de raiz: o jogo move o personagem
+    const a=mixer.clipAction(c); a.enabled=true; a.setEffectiveWeight(0); a.play(); HERO.A[n]=a; });
+  ["jump-start","jump-land","pick-up","interact","hit-chest","death-a","victory"].forEach(n=>{ const a=HERO.A[n]; if(!a) return; a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; a.stop(); });
+  headB.scale.set(1.06,.88,1.04);   // cabeca mais redonda, como na referencia (clipes nao animam escala)
+  HERO.mixer=mixer; HERO.root=root; HERO.ready=true;
+  // troca o boneco provisorio pelo personagem
+  player.children.slice().forEach(c=>{ c.visible=false; }); player.add(root);
+}
+function heroPlay(n,lock=0,fade=.15){ const a=HERO.A[n]; if(!a) return; HERO.oneShot=n; HERO.oneT=0; HERO.lockT=lock; a.reset(); a.setEffectiveWeight(1); a.fadeIn(fade); a.play(); }
+function heroUpdate(dt,speed,onGround,running){
+  if(!HERO.ready) return; const A=HERO.A;
+  // 1D: parado -> andar -> trotar -> correr, por velocidade; fase do passo pela distancia
+  const w={idle:0,walk:0,jog:0,sprint:0};
+  if(speed<.25) w.idle=1; else if(speed<GAIT.walk.v){ const k=(speed-.25)/(GAIT.walk.v-.25); w.idle=1-k; w.walk=k; }
+  else if(speed<GAIT.jog.v){ const k=(speed-GAIT.walk.v)/(GAIT.jog.v-GAIT.walk.v); w.walk=1-k; w.jog=k; }
+  else { const k=Math.min(1,(speed-GAIT.jog.v)/(GAIT.sprint.v-GAIT.jog.v)); w.jog=1-k; w.sprint=k; }
+  const loco=["walk","jog","sprint"], stride=loco.reduce((s,n)=>s+w[n]*GAIT[n].v*A[n].getClip().duration,0)/Math.max(1e-3,w.walk+w.jog+w.sprint);
+  if(stride>0) HERO.phase=(HERO.phase+speed*dt/stride)%1;
+  loco.forEach(n=>{ const a=A[n]; a.time=HERO.phase*a.getClip().duration; a.timeScale=0; });
+  const idleN=pp.hp<30?"idle-hurt":"idle-a"; A["idle-a"].timeScale=1; A["idle-hurt"].timeScale=1;
+  // pulo: ar enquanto nao toca o chao
+  let air=!onGround&&!pp.inWater; const am=air?1:0;
+  HERO.airW=lerp(HERO.airW||0,am,1-Math.exp(-12*dt));
+  // golpe/acao unica por cima de tudo
+  let oneW=0; if(HERO.oneShot){ HERO.oneT+=dt; const a=A[HERO.oneShot], d=a.getClip().duration; oneW=sstep(0,.15,HERO.oneT)*(HERO.oneShot==="death-a"||HERO.oneShot==="victory"?1:1-sstep(d-.25,d,HERO.oneT)); a.setEffectiveWeight(oneW); if(HERO.oneT>d&&!/death|victory/.test(HERO.oneShot)){ a.stop(); HERO.oneShot=null; } }
+  const base=(1-HERO.airW)*(1-oneW);
+  A["idle-a"].setEffectiveWeight(base*w.idle*(idleN==="idle-a"?1:0)); A["idle-hurt"].setEffectiveWeight(base*w.idle*(idleN==="idle-hurt"?1:0));
+  loco.forEach(n=>A[n].setEffectiveWeight(base*w[n])); A["jump-air"].setEffectiveWeight(HERO.airW*(1-oneW));
+  if(air&&!HERO.air){ } if(!air&&HERO.air&&!HERO.oneShot&&speed<GAIT.jog.v) heroPlay("jump-land",0,.08); HERO.air=air;
+  HERO.mixer.update(dt);
+}
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const b64buf=b=>{ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; };
+fetch("assets/personagem-pack.json").then(r=>r.json()).then(P=>Promise.all([loader.parseAsync(b64buf(P.personagem),""),...CLIPS.map(n=>loader.parseAsync(b64buf(P["anim/"+n]),""))]))
+  .then(([base,...clips])=>{ buildHero(base,clips); window.__heroReady=true; })
+  .catch(e=>{ console.warn("personagem nao carregou, usando o boneco simples",e); window.__heroReady=true; });
 
 // ---------------- pos-processamento (bloom HDR) ----------------
 const HF=THREE.HalfFloatType; let rtS, rtA, rtB, rtC, rtD; const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), qScene=new THREE.Scene(), quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); qScene.add(quad);
@@ -492,14 +619,14 @@ if(isTouch){ $("touch").hidden=false; $("keys").innerHTML="<span><b>ESQUERDA</b>
   $("bRun").addEventListener("pointerdown",e=>{ e.stopPropagation(); runToggle=!runToggle; $("bRun").classList.toggle("on",runToggle); }); }
 
 function toast(t,ms=2200){ const el=$("toast"); el.textContent=t; el.style.opacity=1; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.opacity=0,ms); }
-function jump(){ if(pp.onGround&&!pp.inWater){ pp.vel.y=7.2; pp.onGround=false; AU.thud(.4); } }
+function jump(){ if(pp.onGround&&!pp.inWater&&HERO.lockT<=0){ pp.vel.y=6.4; pp.onGround=false; AU.thud(.4); } }
 function nearest(){ let best=null,bd=1e9; for(const it of ITEMS){ if(it.taken)continue; const d=Math.hypot(it.x-pp.pos.x,it.z-pp.pos.z); if(d<bd){bd=d;best=it;} } return [best,bd]; }
 function tryUse(){ if(G.state!=="play")return; const [it,d]=nearest();
-  if(it&&d<2.6){ it.taken=true; it.g.visible=false;
+  if(it&&d<2.6){ it.taken=true; it.g.visible=false; heroPlay("pick-up",1.1);
     if(it.type==="part"){ pp.parts++; AU.chime(); toast(`Peça do rádio ${pp.parts}/4`); document.querySelectorAll("#parts b")[pp.parts-1].classList.add("on"); if(pp.parts===4) toast("Todas as peças! Volte à cabine do avião"); }
     else { pp.hp=Math.min(100,pp.hp+35); AU.chime(.6); toast("+35 de vida"); } return; }
   if(Math.hypot(COCKPIT.x-pp.pos.x,COCKPIT.z-pp.pos.z)<5){ if(pp.parts<4) toast(`O rádio precisa de 4 peças (${pp.parts}/4)`); else if(G.phase==="explore") startRescue(); } }
-function startRescue(){ G.phase="rescue"; G.rescueT=RESCUE_TIME; radioGlow.material.color.set(0xff3030); AU.radio(); toast("MAYDAY enviado! Aguente 60 s e corra para a praia sinalizada",3500); $("timer").hidden=false; G.erupt=.6; G.shake=1.2; AU.boom(1); }
+function startRescue(){ heroPlay("interact",1.2); G.phase="rescue"; G.rescueT=RESCUE_TIME; radioGlow.material.color.set(0xff3030); AU.radio(); toast("MAYDAY enviado! Aguente 60 s e corra para a praia sinalizada",3500); $("timer").hidden=false; G.erupt=.6; G.shake=1.2; AU.boom(1); }
 
 // bombas vulcanicas
 const bombGeo=new THREE.DodecahedronGeometry(1,0), bombMat=new THREE.MeshStandardMaterial({color:0x1a0f0a,emissive:0xff4a10,emissiveIntensity:2.2,roughness:.8});
@@ -514,9 +641,11 @@ const booms=[];
 function explode(p){ const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff8a3a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false})); fl.position.copy(p).add(new THREE.Vector3(0,1.5,0)); scene.add(fl);
   const l=new THREE.PointLight(0xff6a20,2500,40,2); l.position.copy(fl.position); scene.add(l); booms.push({fl,l,t:0});
   const d=Math.hypot(p.x-pp.pos.x,p.z-pp.pos.z); if(d<7){ hurt((7-d)/7*45,"bomba"); } AU.boom(Math.max(.15,1-d/120)); G.shake=Math.max(G.shake,cl(1.4-d/60,0,1.4)); }
-function hurt(n,why){ if(G.state!=="play")return; pp.hp-=n; G.hurt=Math.min(1,G.hurt+n/30); if(pp.hp<=0){ pp.hp=0; lose(why); } }
-function lose(why){ G.state="end"; $("endTag").textContent="Fim de jogo"; $("endTitle").innerHTML="Você não <em>sobreviveu</em>"; $("endText").textContent=why==="lava"?"A lava foi mais rápida. Fique longe do brilho laranja.":why==="bomba"?"Uma bomba vulcânica te acertou. Fuja dos círculos vermelhos.":"O calor do vulcão foi demais."; $("end").hidden=false; $("hud").hidden=true; AU.stopLoops(); }
-function win(){ G.state="end"; G.won=true; const s=Math.round(G.time); $("endTag").textContent="Voo ATL-417 · sobrevivente encontrado"; $("endTitle").innerHTML="Resgatado"; $("endText").textContent=`Você saiu da Ilha de Cinzas em ${Math.floor(s/60)} min ${s%60} s, com ${Math.round(pp.hp)} de vida.`; $("end").hidden=false; $("hud").hidden=true; AU.stopLoops(); }
+function hurt(n,why){ if(G.state!=="play")return; if(n>8&&!HERO.oneShot) heroPlay("hit-chest",.4,.08); pp.hp-=n; G.hurt=Math.min(1,G.hurt+n/30); if(pp.hp<=0){ pp.hp=0; lose(why); } }
+function lose(why){ if(G.state!=="play") return; heroPlay("death-a",99); G.state="dying"; setTimeout(()=>loseNow(why),2600); }
+function loseNow(why){ G.state="end"; $("endTag").textContent="Fim de jogo"; $("endTitle").innerHTML="Você não <em>sobreviveu</em>"; $("endText").textContent=why==="lava"?"A lava foi mais rápida. Fique longe do brilho laranja.":why==="bomba"?"Uma bomba vulcânica te acertou. Fuja dos círculos vermelhos.":"O calor do vulcão foi demais."; $("end").hidden=false; $("hud").hidden=true; AU.stopLoops(); }
+function win(){ if(G.won) return; G.won=true; heroPlay("victory",99); G.state="winning"; setTimeout(winNow,2600); }
+function winNow(){ G.state="end"; const s=Math.round(G.time); $("endTag").textContent="Voo ATL-417 · sobrevivente encontrado"; $("endTitle").innerHTML="Resgatado"; $("endText").textContent=`Você saiu da Ilha de Cinzas em ${Math.floor(s/60)} min ${s%60} s, com ${Math.round(pp.hp)} de vida.`; $("end").hidden=false; $("hud").hidden=true; AU.stopLoops(); }
 
 // ---------------- audio procedural ----------------
 const AU=(()=>{ let ctx=null, master=null, on=true, loops={}; const api={};
@@ -576,7 +705,7 @@ function update(dt){
   const im=Math.min(1,Math.hypot(ix,iz)); const running=(keys.ShiftLeft||keys.ShiftRight||runToggle||(cine.input&&cine.input.run))&&pp.st>2&&im>.1;
   const camF=new THREE.Vector3(-Math.sin(G.camYaw),0,-Math.cos(G.camYaw)), camR=new THREE.Vector3(-camF.z,0,camF.x);
   const wish=camF.clone().multiplyScalar(iz).add(camR.clone().multiplyScalar(ix)); if(wish.lengthSq()>1e-4) wish.normalize();
-  const spd=(pp.inWater?2.4:running?8.6:4.2)*im;
+  const spd=(HERO.lockT>0?0:1)*(pp.inWater?1.6:running?6.4:3.4)*im; HERO.lockT=Math.max(0,HERO.lockT-dt);
   pp.st=cl(pp.st+(running?-22:14)*dt,0,100);
   const accel=pp.onGround?12:3; pp.vel.x=lerp(pp.vel.x,wish.x*spd,1-Math.exp(-accel*dt)); pp.vel.z=lerp(pp.vel.z,wish.z*spd,1-Math.exp(-accel*dt));
   if(wish.lengthSq()>.01){ const ty=Math.atan2(wish.x,wish.z); let d=ty-pp.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); pp.yaw+=d*(1-Math.exp(-10*dt)); }
@@ -622,8 +751,9 @@ function update(dt){
   ashGeo.attributes.position.needsUpdate=true; ashPts.position.set(0,pp.pos.y-5,0);
   // personagem
   player.position.copy(pp.pos); player.rotation.y=pp.yaw; const sp=Math.hypot(pp.vel.x,pp.vel.z); pp.walk+=dt*sp*1.6; const sw=Math.sin(pp.walk)*Math.min(1,sp/4)*(running?1:.7);
-  const U=player.userData; U.legL.rotation.x=sw*.9; U.legR.rotation.x=-sw*.9; U.armL.rotation.x=-sw*.8; U.armR.rotation.x=sw*.8; if(!pp.onGround){ U.legL.rotation.x=.5; U.legR.rotation.x=-.3; U.armL.rotation.x=U.armR.rotation.x=-2.6; }
-  player.position.y+=Math.abs(Math.sin(pp.walk))*.06*Math.min(1,sp/4);
+  heroUpdate(dt,sp,pp.onGround,running); if(HERO.ready) player.position.y=pp.pos.y;
+  const U=player.userData; if(!HERO.ready){ U.legL.rotation.x=sw*.9; U.legR.rotation.x=-sw*.9; U.armL.rotation.x=-sw*.8; U.armR.rotation.x=sw*.8; if(!pp.onGround){ U.legL.rotation.x=.5; U.legR.rotation.x=-.3; U.armL.rotation.x=U.armR.rotation.x=-2.6; }
+  player.position.y+=Math.abs(Math.sin(pp.walk))*.06*Math.min(1,sp/4); }
   // camera
   if(cine.cam){ cam.position.copy(cine.cam.pos); cam.lookAt(cine.cam.look); if(cine.cam.fov&&cam.fov!==cine.cam.fov){ cam.fov=cine.cam.fov; cam.updateProjectionMatrix(); } }
   else { camTarget.copy(pp.pos).add(new THREE.Vector3(0,1.7,0));
@@ -640,7 +770,7 @@ function update(dt){
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov=w<h?68:55; cam.updateProjectionMatrix(); sizeRT(); }
 addEventListener("resize",resize); resize();
 let last=performance.now();
-function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(G.state==="play") update(dt); else if(G.state==="menu"){ G.time+=dt; menuCam(G.time); } draw(); if(G.state==="play") drawHUD(); requestAnimationFrame(frame); }
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(G.state==="play"||G.state==="dying"||G.state==="winning") update(dt); else if(G.state==="menu"){ G.time+=dt; menuCam(G.time); } draw(); if(G.state==="play") drawHUD(); requestAnimationFrame(frame); }
 function menuCam(t){ // camera de apresentacao no menu
   const a=t*.04+2.2; cam.position.set(CRASH.x+Math.cos(a)*55,heightAt(CRASH.x,CRASH.y)+16,CRASH.y+Math.sin(a)*55); cam.lookAt(CRASH.x-6,heightAt(CRASH.x,CRASH.y)+4,CRASH.y-10);
   sky.position.copy(cam.position); sky.material.uniforms.time.value=t; ocean.material.uniforms.time.value=t; ocean.material.uniforms.camP.value.copy(cam.position); lavaMat.uniforms.time.value=t; craterMat.uniforms.time.value=t;
@@ -650,7 +780,7 @@ function startGame(){ $("start").hidden=true; $("end").hidden=true; $("hud").hid
 $("play").addEventListener("click",startGame);
 $("again").addEventListener("click",()=>location.reload());
 // gancho para gravacao deterministica do trailer
-window.__game={G,pp,cine,startGame,startRescue,heightAt,update,draw,drawHUD,VC,CRASH,LZ,LAVA,COCKPIT,ITEMS,camera:cam,setTime:(t)=>{G.time=t;}};
+window.__game={HERO,heroPlay,G,pp,cine,startGame,startRescue,heightAt,update,draw,drawHUD,VC,CRASH,LZ,LAVA,COCKPIT,ITEMS,camera:cam,setTime:(t)=>{G.time=t;}};
 if(!CAPTURE) requestAnimationFrame(frame);
 })();
 </script>
