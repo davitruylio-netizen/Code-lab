@@ -10,7 +10,7 @@ Abra `index.html` em qualquer navegador moderno. Não precisa de servidor nem de
 
 ## O que o menu tem
 
-- **Cenário animado em canvas:** fiorde à noite com aurora boreal, lua na fase real do dia, montanhas com reflexo na água, drakkars, vila com fogueiras, neblina, neve, braseiro com fagulhas e Eira no penhasco. A câmera muda de enquadramento entre a tela de título, o menu e os submenus.
+- **Cenário animado em canvas:** fiorde à noite com aurora boreal, lua na fase real do dia, montanhas com reflexo na água, navios com lanternas, vila com fogueiras, neblina, neve, braseiro com fagulhas e Eira no penhasco. A câmera muda de enquadramento entre a tela de título, o menu e os submenus.
 - **Trilha sonora gerada em tempo real (Web Audio):** zumbido grave, lira de arco em Ré dórico, tambor de moldura, vento, mar e fogo crepitando, além dos sons de interface e da trompa de conquista.
 - **Abertura, tela de título e menu principal**, com cartão do último salvamento, notícias e dicas.
 - **Novo jogo:** três dificuldades, modo de exploração, foco da progressão, opção de prólogo e morte permanente.
@@ -30,7 +30,8 @@ Opções, salvamentos e conquistas ficam guardados no navegador (`localStorage`)
 - `menu.css`: visual
 - `menu.js`: cenário, áudio, navegação e todas as telas
 - `assets/eira/`: cinco ângulos da Eira, recortados do modelo de referência
+- `assets/navio/`: dois lados do navio, recortados na linha d'água
 
 ## Créditos de arte
 
-O modelo 3D de referência da Eira foi criado por BGLowMC na comunidade do Tripo 3D. Antes de publicar ou vender o jogo, confira a licença desse modelo ou gere um modelo próprio.
+O modelo 3D de referência da Eira foi criado por BGLowMC na comunidade do Tripo 3D. O navio também foi gerado no Tripo 3D. Antes de publicar ou vender o jogo, confira a licença desse modelo ou gere um modelo próprio.

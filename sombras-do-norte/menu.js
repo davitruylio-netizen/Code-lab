@@ -479,6 +479,9 @@
   const VIEW_NAMES = ['Frente', 'Três quartos', 'Perfil direito', 'Costas', 'Perfil esquerdo'];
   const IMGS = {};
   VIEWS.forEach((v) => { const i = new Image(); i.decoding = 'async'; i.src = `assets/eira/${v}.webp`; IMGS[v] = i; });
+  // navio: lado_a tem a proa à esquerda, lado_b tem a proa à direita
+  const SHIP_IMGS = {};
+  ['lado_a', 'lado_b'].forEach((v) => { const i = new Image(); i.decoding = 'async'; i.src = `assets/navio/${v}.webp`; SHIP_IMGS[v] = i; });
 
   /* ================= cenário ================= */
   const Scene = {
@@ -487,6 +490,7 @@
       this.cv = $('#scene'); this.ctx = this.cv.getContext('2d');
       const ready = () => { this.prepEira(); };
       if (IMGS.costas.complete) ready(); else IMGS.costas.addEventListener('load', ready);
+      Object.values(SHIP_IMGS).forEach((i) => { if (!i.complete) i.addEventListener('load', () => this.prepShips()); });
       let rt = 0;
       addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => this.resize(), 120); });
       addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.tpx = e.clientX / innerWidth - 0.5; }, { passive: true });
@@ -555,7 +559,11 @@
         const w = 10 + rv() * 16; return { x: vx0 + ((vx1 - vx0) * i) / (narrow ? 6 : 10) + rv() * 8, w, h: 6 + rv() * 6, win: rv() < 0.7, ph: rv() * 6 };
       });
       this.fires = [{ x: vx0 + (vx1 - vx0) * 0.3, r: 18 }, { x: vx0 + (vx1 - vx0) * 0.72, r: 24 }, { x: vx1 + 14, r: 12 }];
-      this.ships = [{ x: W * (narrow ? 0.2 : 0.3), y: hz + H * 0.045, s: narrow ? 0.6 : 0.9, v: 4 }, { x: W * (narrow ? 0.45 : 0.52), y: hz + H * 0.085, s: narrow ? 0.8 : 1.2, v: -2.5 }];
+      this.ships = [
+        { img: 'lado_b', x: W * (narrow ? 0.3 : 0.38), y: hz + H * 0.03, w: W * (narrow ? 0.26 : 0.11), v: 3.5, ph: 0, fog: 0.35 },
+        { img: 'lado_a', x: W * (narrow ? 0.62 : 0.24), y: hz + H * (narrow ? 0.09 : 0.1), w: W * (narrow ? 0.42 : 0.2), v: -2.2, ph: 2, fog: 0.15 },
+      ];
+      this.prepShips();
       const rf = rng(9);
       this.fogs = Array.from({ length: 8 }, (_, i) => ({ x: rf() * (W + 2 * M) - M, y: hz + (rf() - 0.6) * H * 0.12, w: W * (0.35 + rf() * 0.4), h: H * (0.06 + rf() * 0.07), v: 6 + rf() * 10, a: 0.05 + rf() * 0.06, d: i < 4 ? 0.3 : 0.6 }));
       this.initParticles();
@@ -720,11 +728,12 @@
       const fogK = [0, 0.6, 1][settings.fog];
       if (fogK) this.drawFog(dt, 0.3, fogK, sh);
 
-      // drakkars
+      // navios
       for (const s of this.ships) {
         if (!rm) s.x += s.v * dt;
-        if (s.x > W + 80) s.x = -80; if (s.x < -80) s.x = W + 80;
-        this.drawShip(s.x - sh(0.45), s.y + Math.sin(t * 0.9 + s.x) * 1.2, s.s);
+        const m = s.w * 0.6 + M;
+        if (s.x > W + m) s.x = -m; else if (s.x < -m) s.x = W + m;
+        this.drawShip(s, s.x - sh(s.fog > 0.3 ? 0.35 : 0.5), s.y + Math.sin(t * 0.8 + s.ph) * s.w * 0.006, t);
       }
 
       if (fogK) this.drawFog(dt, 0.6, fogK, sh);
@@ -777,17 +786,42 @@
       }
       ctx.restore();
     },
-    drawShip(x, y, s) {
-      const c = this.ctx;
-      c.save(); c.translate(x, y); c.scale(s, s);
-      c.fillStyle = '#05080c';
-      c.beginPath(); c.moveTo(-34, -2); c.quadraticCurveTo(-36, -14, -30, -16); c.quadraticCurveTo(-31, -8, -26, -4);
-      c.lineTo(26, -4); c.quadraticCurveTo(31, -8, 30, -16); c.quadraticCurveTo(36, -14, 34, -2); c.quadraticCurveTo(0, 8, -34, -2); c.fill();
-      c.fillRect(-1, -42, 2, 38);
-      c.fillStyle = '#3d1d19'; c.fillRect(-13, -40, 26, 22);
-      c.fillStyle = 'rgba(160,140,110,.35)'; for (let i = -9; i < 13; i += 8) c.fillRect(i, -40, 3, 22);
-      c.fillStyle = 'rgba(160,170,180,.35)'; for (let i = -22; i <= 22; i += 7) { c.beginPath(); c.arc(i, -5, 2.2, 0, Math.PI * 2); c.fill(); }
-      c.restore();
+    prepShips() {
+      if (!this.dpr) return;
+      this.shipC = this.shipC || {};
+      for (const k in SHIP_IMGS) {
+        const img = SHIP_IMGS[k];
+        if (!img.complete || !img.naturalWidth) continue;
+        const ww = Math.max(...this.ships.map((s) => s.w)), hh = ww * img.naturalHeight / img.naturalWidth;
+        const c = this.mk(ww, hh), x = c.x;
+        x.drawImage(img, 0, 0, ww, hh);
+        x.globalCompositeOperation = 'source-atop';
+        x.fillStyle = 'rgba(8,14,24,.58)'; x.fillRect(0, 0, ww, hh);
+        const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, 'rgba(170,200,230,.10)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.25)');
+        x.fillStyle = g; x.fillRect(0, 0, ww, hh);
+        this.shipC[k] = c;
+      }
+    },
+    drawShip(s, x, y, t) {
+      const c = this.shipC && this.shipC[s.img]; if (!c) return;
+      const ctx = this.ctx, w = s.w, h = w * c.ch / c.cw;
+      const roll = Math.sin(t * 0.6 + s.ph) * 0.012;
+      ctx.save(); ctx.translate(x, y);
+      // reflexo na água
+      ctx.save(); ctx.globalAlpha = 0.2; ctx.scale(1, -0.55); ctx.rotate(-roll); ctx.drawImage(c, -w / 2, -h, w, h); ctx.restore();
+      // casco e mastros
+      ctx.save(); ctx.rotate(roll); ctx.drawImage(c, -w / 2, -h, w, h);
+      ctx.restore();
+      // espuma na linha d'água
+      ctx.fillStyle = 'rgba(205,220,235,.28)'; ctx.fillRect(-w * 0.4, -1, w * 0.8, Math.max(1, w * 0.004));
+      // lanterna na popa
+      const sx = (s.img === 'lado_a' ? 1 : -1) * w * 0.4, sy = -h * 0.3;
+      const fl = 0.8 + 0.2 * Math.sin(t * 7 + s.ph * 3);
+      ctx.globalCompositeOperation = 'lighter';
+      const r = w * 0.07 * fl;
+      ctx.globalAlpha = 0.8; ctx.drawImage(this.glow, sx - r, sy - r, r * 2, r * 2);
+      ctx.globalAlpha = 0.35; ctx.drawImage(this.glow, sx - r * 0.5, 2, r, r * 3);
+      ctx.restore();
     },
     drawBrazier(bx, by, fl, t) {
       const c = this.ctx, s = this.eiraH / 400;
@@ -1767,6 +1801,7 @@
     ['Ideia e direção', [['Você', 'quem sonhou com uma skjaldmær nos telhados']]],
     ['Programação e menu', [['Claude', 'Code Lab']]],
     ['Personagem', [['Eira Ulfsdóttir', 'modelo de referência de BGLowMC, comunidade Tripo 3D']]],
+    ['Navio', [['Navio de dois mastros', 'modelo gerado no Tripo 3D']]],
     ['Tipografia', [['Marcellus SC', 'Astigmatic'], ['Alegreya Sans', 'Huerta Tipográfica'], ['Noto Sans Runic', 'Google Fonts']]],
     ['Música e efeitos', [['Gerados ao vivo', 'lira de arco, tambor de moldura, vento e fogo com Web Audio']]],
     ['Cenário', [['Fiorde, aurora e neve', 'desenhados quadro a quadro em canvas']]],
