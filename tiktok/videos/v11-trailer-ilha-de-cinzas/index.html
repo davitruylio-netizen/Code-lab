@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{--ink:#f3ece4;--lava:#ff6a1f;--lava2:#ffb347;--red:#ff3b2f}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Inter";color:var(--ink)}
+#gp{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,.2),rgba(0,0,0,.85));opacity:0;z-index:5}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;gap:14px;text-align:center;z-index:10;text-shadow:0 4px 26px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)}
+.kick{font:600 34px "Oswald";letter-spacing:10px;color:var(--lava2)}
+.big{font:700 128px/0.95 "Oswald";letter-spacing:2px}
+.title{font:700 150px/0.92 "Oswald";letter-spacing:3px;margin-top:70px}
+.mid{font:600 46px "Inter"}
+.lava{color:var(--lava)} .red{color:var(--red)}
+.chip{font:700 42px "Oswald";letter-spacing:2px;padding:12px 30px;border-radius:14px;background:rgba(10,8,6,.72);border:2px solid var(--lava2);text-shadow:none}
+.chip.hot{border-color:var(--lava);color:#ffd2b0}
+.pill{margin-top:30px;font:700 48px "Oswald";letter-spacing:2px;padding:16px 46px;border-radius:999px;background:linear-gradient(180deg,var(--lava2),var(--lava));color:#1a0b03;text-shadow:none}
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.55" data-width="1080" data-height="1920">
+<video id="gp" class="clip" src="assets/gameplay.mp4" data-start="0" data-duration="27.55" data-track-index="1" muted playsinline></video>
+<div id="shade" class="clip" data-start="0" data-duration="27.55" data-track-index="3"></div>
+<div id="sc-A" class="clip scene" data-start="0.00" data-duration="2.75" data-track-index="2"><div class="kick" id="a1">VOO ATL-417</div><div class="big" id="a2">SEU AVIÃO<br><span class="lava">CAIU</span></div></div>
+<div id="sc-B" class="clip scene" data-start="2.75" data-duration="3.25" data-track-index="2"><div class="mid" id="b1">o rádio quebrou</div><div class="chip" id="b2">4 peças espalhadas</div></div>
+<div id="sc-C" class="clip scene" data-start="6.00" data-duration="2.17" data-track-index="2"><div class="chip" id="c1">PEÇA 1 · cauda do avião</div></div>
+<div id="sc-D" class="clip scene" data-start="8.17" data-duration="2.23" data-track-index="2"><div class="chip hot" id="d1">PEÇA 2 · rio de lava</div></div>
+<div id="sc-E" class="clip scene" data-start="10.40" data-duration="2.45" data-track-index="2"><div class="chip hot" id="e1">PEÇA 4 · borda da cratera</div></div>
+<div id="sc-F" class="clip scene" data-start="12.85" data-duration="2.85" data-track-index="2"><div class="big red" id="f1">MAYDAY</div><div class="mid" id="f2">socorro enviado</div></div>
+<div id="sc-G" class="clip scene" data-start="15.70" data-duration="3.30" data-track-index="2"><div class="big" id="g1">SOBRE<span class="lava">VIVA</span></div></div>
+<div id="sc-H" class="clip scene" data-start="19.00" data-duration="3.20" data-track-index="2"><div class="big" id="h1">RESGATE</div><div class="mid" id="h2">corra até a fumaça vermelha</div></div>
+<div id="sc-I" class="clip scene" data-start="22.20" data-duration="5.35" data-track-index="2"><div class="title" id="i1">ILHA DE<br><span class="lava">CINZAS</span></div><div class="mid" id="i2">um jogo 3D feito do zero em 2 horas</div><div class="pill" id="i3">comenta: eu quero ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="0.85" data-track-index="9"><span class="capin">Seu avião caiu</span></div>
+<div id="cap1" class="clip cap" data-start="1.06" data-duration="1.37" data-track-index="9"><span class="capin">numa ilha vulcânica.</span></div>
+<div id="cap2" class="clip cap" data-start="2.80" data-duration="0.92" data-track-index="9"><span class="capin">O rádio quebrou,</span></div>
+<div id="cap3" class="clip cap" data-start="3.74" data-duration="0.57" data-track-index="9"><span class="capin">e as peças</span></div>
+<div id="cap4" class="clip cap" data-start="4.32" data-duration="1.04" data-track-index="9"><span class="capin">se espalharam pela</span></div>
+<div id="cap5" class="clip cap" data-start="5.37" data-duration="0.42" data-track-index="9"><span class="capin">ilha.</span></div>
+<div id="cap6" class="clip cap" data-start="6.06" data-duration="0.76" data-track-index="9"><span class="capin">Uma tá perto</span></div>
+<div id="cap7" class="clip cap" data-start="6.83" data-duration="0.70" data-track-index="9"><span class="capin">da cauda do</span></div>
+<div id="cap8" class="clip cap" data-start="7.54" data-duration="0.52" data-track-index="9"><span class="capin">avião…</span></div>
+<div id="cap9" class="clip cap" data-start="8.22" data-duration="0.38" data-track-index="9"><span class="capin">outra,</span></div>
+<div id="cap10" class="clip cap" data-start="8.61" data-duration="0.63" data-track-index="9"><span class="capin">do lado de</span></div>
+<div id="cap11" class="clip cap" data-start="9.25" data-duration="0.57" data-track-index="9"><span class="capin">um rio de</span></div>
+<div id="cap12" class="clip cap" data-start="9.83" data-duration="0.45" data-track-index="9"><span class="capin">lava…</span></div>
+<div id="cap13" class="clip cap" data-start="10.46" data-duration="0.70" data-track-index="9"><span class="capin">e a última,</span></div>
+<div id="cap14" class="clip cap" data-start="11.17" data-duration="0.70" data-track-index="9"><span class="capin">na borda da</span></div>
+<div id="cap15" class="clip cap" data-start="11.88" data-duration="0.65" data-track-index="9"><span class="capin">cratera.</span></div>
+<div id="cap16" class="clip cap" data-start="12.90" data-duration="1.54" data-track-index="9"><span class="capin">Conseguiu pedir socorro?</span></div>
+<div id="cap17" class="clip cap" data-start="14.45" data-duration="1.03" data-track-index="9"><span class="capin">Agora aguenta.</span></div>
+<div id="cap18" class="clip cap" data-start="15.76" data-duration="1.00" data-track-index="9"><span class="capin">O vulcão acorda…</span></div>
+<div id="cap19" class="clip cap" data-start="16.76" data-duration="0.62" data-track-index="9"><span class="capin">e começa a</span></div>
+<div id="cap20" class="clip cap" data-start="17.39" data-duration="1.39" data-track-index="9"><span class="capin">chover pedra quente.</span></div>
+<div id="cap21" class="clip cap" data-start="19.05" data-duration="0.96" data-track-index="9"><span class="capin">Sobreviva até o</span></div>
+<div id="cap22" class="clip cap" data-start="20.03" data-duration="1.35" data-track-index="9"><span class="capin">helicóptero pousar na</span></div>
+<div id="cap23" class="clip cap" data-start="21.39" data-duration="0.52" data-track-index="9"><span class="capin">praia.</span></div>
+<div id="cap24" class="clip cap" data-start="22.28" data-duration="0.77" data-track-index="9"><span class="capin">Eu criei esse</span></div>
+<div id="cap25" class="clip cap" data-start="23.05" data-duration="0.77" data-track-index="9"><span class="capin">jogo do zero,</span></div>
+<div id="cap26" class="clip cap" data-start="23.83" data-duration="0.83" data-track-index="9"><span class="capin">em duas horas.</span></div>
+<div id="cap27" class="clip cap" data-start="24.67" data-duration="0.65" data-track-index="9"><span class="capin">Quer jogar?</span></div>
+<div id="cap28" class="clip cap" data-start="25.32" data-duration="1.20" data-track-index="9"><span class="capin">Comenta: eu quero.</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="27.55" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="27.55" data-track-index="11" data-volume="0.22" data-fade-out="1.5"></audio>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+tl.fromTo("#a1",{y:-14,opacity:.9},{y:0,opacity:1,duration:.4,ease:"power3.out"},0.0001);
+tl.fromTo("#a2",{scale:1.12,opacity:.95},{scale:1,opacity:1,duration:.5,ease:"expo.out"},0.0001);
+tl.fromTo("#b1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},2.85);
+tl.fromTo("#b2",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},3.65);
+tl.fromTo("#c1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},6.15);
+tl.fromTo("#d1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},8.32);
+tl.fromTo("#e1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},10.55);
+tl.fromTo("#f1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},13.40);
+tl.fromTo("#f2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},13.85);
+tl.fromTo("#g1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},15.90);
+tl.fromTo("#h1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},19.15);
+tl.fromTo("#h2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},19.60);
+tl.fromTo("#i1",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},22.50);
+tl.fromTo("#i2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},23.20);
+tl.fromTo("#i3",{scale:1.35,opacity:0},{scale:1,opacity:1,duration:.3,ease:"expo.out"},24.60);
+tl.to("#i3",{scale:1.06,duration:.45,ease:"sine.inOut",yoyo:true,repeat:4},25.10);
+tl.fromTo("#shade",{opacity:0},{opacity:.55,duration:.8,ease:"power2.out"},22.30);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},1.06);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},2.80);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.74);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},4.32);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.37);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.06);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.83);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.54);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.22);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.61);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.25);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.83);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},10.46);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.17);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.88);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.90);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},14.45);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.76);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.76);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.39);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.05);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.03);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.39);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.28);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.05);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.83);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.67);
+tl.fromTo("#cap28 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},25.32);
+window.__timelines["main"] = tl;
+</script></body></html>

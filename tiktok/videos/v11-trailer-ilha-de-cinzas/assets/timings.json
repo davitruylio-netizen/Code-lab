@@ -1,0 +1,213 @@
+{
+ "duration": 27.55,
+ "lines": [
+  {
+   "text": "Seu avião caiu numa ilha vulcânica.",
+   "start": 0.25,
+   "end": 2.352,
+   "captions": [
+    {
+     "text": "Seu avião caiu",
+     "start": 0.25,
+     "end": 1.115
+    },
+    {
+     "text": "numa ilha vulcânica.",
+     "start": 1.115,
+     "end": 2.352
+    }
+   ]
+  },
+  {
+   "text": "O rádio quebrou, e as peças se espalharam pela ilha.",
+   "start": 2.852,
+   "end": 5.71,
+   "captions": [
+    {
+     "text": "O rádio quebrou,",
+     "start": 2.852,
+     "end": 3.785
+    },
+    {
+     "text": "e as peças",
+     "start": 3.785,
+     "end": 4.368
+    },
+    {
+     "text": "se espalharam pela",
+     "start": 4.368,
+     "end": 5.418
+    },
+    {
+     "text": "ilha.",
+     "start": 5.418,
+     "end": 5.71
+    }
+   ]
+  },
+  {
+   "text": "Uma tá perto da cauda do avião…",
+   "start": 6.11,
+   "end": 7.975,
+   "captions": [
+    {
+     "text": "Uma tá perto",
+     "start": 6.11,
+     "end": 6.881
+    },
+    {
+     "text": "da cauda do",
+     "start": 6.881,
+     "end": 7.589
+    },
+    {
+     "text": "avião…",
+     "start": 7.589,
+     "end": 7.975
+    }
+   ]
+  },
+  {
+   "text": "outra, do lado de um rio de lava…",
+   "start": 8.275,
+   "end": 10.206,
+   "captions": [
+    {
+     "text": "outra,",
+     "start": 8.275,
+     "end": 8.661
+    },
+    {
+     "text": "do lado de",
+     "start": 8.661,
+     "end": 9.305
+    },
+    {
+     "text": "um rio de",
+     "start": 9.305,
+     "end": 9.884
+    },
+    {
+     "text": "lava…",
+     "start": 9.884,
+     "end": 10.206
+    }
+   ]
+  },
+  {
+   "text": "e a última, na borda da cratera.",
+   "start": 10.506,
+   "end": 12.453,
+   "captions": [
+    {
+     "text": "e a última,",
+     "start": 10.506,
+     "end": 11.22
+    },
+    {
+     "text": "na borda da",
+     "start": 11.22,
+     "end": 11.934
+    },
+    {
+     "text": "cratera.",
+     "start": 11.934,
+     "end": 12.453
+    }
+   ]
+  },
+  {
+   "text": "Conseguiu pedir socorro? Agora aguenta.",
+   "start": 12.953,
+   "end": 15.406,
+   "captions": [
+    {
+     "text": "Conseguiu pedir socorro?",
+     "start": 12.953,
+     "end": 14.502
+    },
+    {
+     "text": "Agora aguenta.",
+     "start": 14.502,
+     "end": 15.406
+    }
+   ]
+  },
+  {
+   "text": "O vulcão acorda… e começa a chover pedra quente.",
+   "start": 15.806,
+   "end": 18.703,
+   "captions": [
+    {
+     "text": "O vulcão acorda…",
+     "start": 15.806,
+     "end": 16.814
+    },
+    {
+     "text": "e começa a",
+     "start": 16.814,
+     "end": 17.443
+    },
+    {
+     "text": "chover pedra quente.",
+     "start": 17.443,
+     "end": 18.703
+    }
+   ]
+  },
+  {
+   "text": "Sobreviva até o helicóptero pousar na praia.",
+   "start": 19.103,
+   "end": 21.828,
+   "captions": [
+    {
+     "text": "Sobreviva até o",
+     "start": 19.103,
+     "end": 20.076
+    },
+    {
+     "text": "helicóptero pousar na",
+     "start": 20.076,
+     "end": 21.439
+    },
+    {
+     "text": "praia.",
+     "start": 21.439,
+     "end": 21.828
+    }
+   ]
+  },
+  {
+   "text": "Eu criei esse jogo do zero, em duas horas. Quer jogar? Comenta: eu quero.",
+   "start": 22.328,
+   "end": 26.448,
+   "captions": [
+    {
+     "text": "Eu criei esse",
+     "start": 22.328,
+     "end": 23.104
+    },
+    {
+     "text": "jogo do zero,",
+     "start": 23.104,
+     "end": 23.88
+    },
+    {
+     "text": "em duas horas.",
+     "start": 23.88,
+     "end": 24.716
+    },
+    {
+     "text": "Quer jogar?",
+     "start": 24.716,
+     "end": 25.373
+    },
+    {
+     "text": "Comenta: eu quero.",
+     "start": 25.373,
+     "end": 26.448
+    }
+   ]
+  }
+ ]
+}
