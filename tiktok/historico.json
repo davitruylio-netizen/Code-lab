@@ -189,8 +189,13 @@
   "hipotese": "Comparação de escala com revelação progressiva (cada planeta maior) => maior retenção até o fim que v09",
   "duracao_s": 27.3,
   "arquivo": "tiktok/publicados/v10-planetas-no-lugar-da-lua.mp4",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-08T18:00:00-03:00",
+  "metricool": {
+   "id": 445829985,
+   "uuid": "3224089091903278542",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=3224089091903278542"
+  },
   "tiktok_video_id": null,
   "metricas": null
  }
