@@ -12,8 +12,8 @@ Marque `[x]` quando virar vídeo. Pedidos dos comentários entram no topo.
 
 ## Ideias
 - [x] Você é feito de estrelas (o ferro do sangue vem de supernovas) — v01
-- [ ] Algumas estrelas que você vê já morreram (a luz é o passado; Betelgeuse)
-- [ ] Em Vênus, um dia dura mais que um ano
+- [x] Algumas estrelas que você vê já morreram (a luz é o passado; Betelgeuse) — v02 (2D)
+- [x] Em Vênus, um dia dura mais que um ano — v03 (3D)
 - [ ] A Lua está fugindo da gente (3,8 cm por ano; fim dos eclipses totais)
 - [ ] O pôr do sol em Marte é azul
 - [ ] Em Netuno pode chover diamante

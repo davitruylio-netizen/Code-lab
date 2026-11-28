@@ -16,6 +16,37 @@
    "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=6099336603433058430"
   },
   "tiktok_video_id": null,
+  "metricas": null,
+  "estilo": "2D brilho (canvas)"
+ },
+ {
+  "versao": "v02",
+  "slug": "v02-estrelas-mortas",
+  "estilo": "2D chapado (canvas)",
+  "criado": "2026-11-28",
+  "tema": "A luz das estrelas é o passado (Betelgeuse)",
+  "gancho": "Essa estrela que você tá vendo… pode nem existir mais.",
+  "hipotese": "Estilo 2D ilustrado + CTA de escolha (SIM/NÃO) => mais comentários que v01",
+  "duracao_s": 28.6,
+  "arquivo": "tiktok/publicados/v02-estrelas-mortas.mp4",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null
+ },
+ {
+  "versao": "v03",
+  "slug": "v03-venus-3d",
+  "estilo": "3D (three.js)",
+  "criado": "2026-11-28",
+  "tema": "Em Vênus, um dia (rotação, 243 d) dura mais que um ano (225 d)",
+  "gancho": "Em Vênus, um dia dura mais que um ano.",
+  "hipotese": "Estilo 3D + gancho de paradoxo => maior tempo médio assistido que v01/v02",
+  "duracao_s": 27.6,
+  "arquivo": "tiktok/publicados/v03-venus-3d.mp4",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
   "metricas": null
  }
 ]

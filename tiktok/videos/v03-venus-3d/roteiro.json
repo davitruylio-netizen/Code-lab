@@ -1,0 +1,41 @@
+{
+ "voice": "pm_alex",
+ "speed": 1.05,
+ "lines": [
+  {
+   "text": "Em Vênus, um dia dura mais que um ano.",
+   "pause": 0.45
+  },
+  {
+   "text": "Parece pegadinha. Mas é verdade.",
+   "pause": 0.35
+  },
+  {
+   "text": "Vênus gira tão devagar, que uma volta em torno de si mesmo leva duzentos e quarenta e três dias.",
+   "pause": 0.35,
+   "legenda": "Vênus gira tão devagar, que uma volta em torno de si mesmo leva 243 dias."
+  },
+  {
+   "text": "Já a volta inteira em torno do Sol leva só duzentos e vinte e cinco.",
+   "pause": 0.4,
+   "legenda": "Já a volta inteira em torno do Sol leva só 225."
+  },
+  {
+   "text": "E tem mais: ele gira ao contrário.",
+   "pause": 0.3
+  },
+  {
+   "text": "Lá, o Sol nasce no oeste.",
+   "pause": 0.4
+  },
+  {
+   "text": "Ah, e a superfície passa de quatrocentos e cinquenta graus. Derrete chumbo.",
+   "pause": 0.4,
+   "legenda": "Ah, e a superfície passa de 450 °C. Derrete chumbo."
+  },
+  {
+   "text": "Qual planeta você quer no próximo vídeo?",
+   "pause": 0.2
+  }
+ ]
+}

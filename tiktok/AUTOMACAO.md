@@ -25,15 +25,20 @@ Este é o roteiro de trabalho que a tarefa diária agendada segue. Cada execuç�
    - A última frase é uma **pergunta para comentar**.
    - Os fatos precisam estar corretos (é um canal educativo); na dúvida, não afirme.
 6. **Voz**: `cd tiktok/videos/vNN-slug && python3 ../../tools/narrar.py roteiro.json assets`
-7. **Vídeo**: carregar a skill `/hyperframes`. Partir de `tools/template_v01.html` e do `build.py` da v01, mas **criar visuais próprios para o tema** (canvas com sementes fixas, cenas por frase). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
+7. **Estilo**: alternar e comparar os 3 estilos (veja `historico.json`, campo `estilo`):
+   - **2D brilho**: `tools/template_v01.html` + `videos/v01-*/build.py` (canvas, glow, partículas)
+   - **2D chapado**: `tools/template_v02_2d.html` + `videos/v02-*/build.py` (ilustração flat, cores sólidas)
+   - **3D**: `tools/template_v03_3d.html` + `videos/v03-*/build.py` (three.js local em `tools/lib/` — o CDN do three é bloqueado; o build copia o arquivo para `assets/`)
+   - Legendas sempre via `tools/legendas.py`. No roteiro, use `"legenda"` com algarismos quando a fala tiver números por extenso.
+8. **Vídeo**: carregar a skill `/hyperframes`. Partir de `tools/template_v01.html` e do `build.py` da v01, mas **criar visuais próprios para o tema** (canvas com sementes fixas, cenas por frase). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
    - `$HF check --json` → zero erros
    - `$HF snapshot --at ...` → olhar o contact sheet
    - `$HF render --output ../../publicados/vNN-slug.mp4`
-8. **Publicar o arquivo**: `git add` (sem os .wav) → commit → `git push origin ccr-0a082c34-u0g2z0`. O link público do vídeo fica em:
+9. **Publicar o arquivo**: `git add` (sem os .wav) → commit → `git push origin ccr-0a082c34-u0g2z0`. O link público do vídeo fica em:
    `https://raw.githubusercontent.com/davitruylio-netizen/Code-lab/ccr-0a082c34-u0g2z0/tiktok/publicados/vNN-slug.mp4`
-9. **Agendar no Metricool** (`createScheduledPost`), blogId `8296266`, às **18:00 America/Sao_Paulo** do dia, providers `[{"network":"tiktok"}]`, `media` = link acima, `tiktokData` com `isAigc: true` (voz e visual gerados), `privacyOption: PUBLIC_TO_EVERYONE`. Por enquanto vai **`draft: true`** (rascunho), para o dono aprovar. Legenda: frase-gancho + 1 linha + 5 hashtags (#astronomia #espaço #universo #ciencia #curiosidades + 1 do tema).
-10. **Registrar**: adicionar a entrada em `historico.json` (versão, data, tema, gancho, hipótese testada, duração, arquivo, link do Metricool) → commit → push.
-11. **Avisar o dono** com um resumo curto: tema, gancho, hipótese, link do rascunho e o que os números de ontem ensinaram. Se algo travar (falta de acesso, erro no Metricool, fato duvidoso), avisar e **não publicar**.
+10. **Agendar no Metricool** (`createScheduledPost`), blogId `8296266`, às **18:00 America/Sao_Paulo** do dia, providers `[{"network":"tiktok"}]`, `media` = link acima, `tiktokData` com `isAigc: true` (voz e visual gerados), `privacyOption: PUBLIC_TO_EVERYONE`. Por enquanto vai **`draft: true`** (rascunho), para o dono aprovar. Legenda: frase-gancho + 1 linha + 5 hashtags (#astronomia #espaço #universo #ciencia #curiosidades + 1 do tema).
+11. **Registrar**: adicionar a entrada em `historico.json` (versão, data, tema, gancho, hipótese testada, duração, arquivo, link do Metricool) → commit → push.
+12. **Avisar o dono** com um resumo curto: tema, gancho, hipótese, link do rascunho e o que os números de ontem ensinaram. Se algo travar (falta de acesso, erro no Metricool, fato duvidoso), avisar e **não publicar**.
 
 ## Regras fixas
 - Nunca publicar direto (`draft: false`) enquanto o dono não autorizar.

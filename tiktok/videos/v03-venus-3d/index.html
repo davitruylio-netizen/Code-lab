@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<style>
+/* Estilo 3D: three.js, luz quente do Sol, fundo escuro */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:96px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)}
+.num{font-size:120px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:52px;color:var(--ink)}
+.num.hot{color:var(--hot)}
+.cmp{margin-top:330px;display:flex;flex-direction:column;gap:12px;font-size:40px;font-weight:800;background:rgba(3,4,10,.7);padding:18px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5)}
+.cmp div{display:flex;align-items:center;gap:14px}
+.cmp b{width:80px;text-align:left}
+.cmp i{display:block;height:28px;border-radius:8px;background:var(--gold)}
+.cmp i.y{background:#7fb4ff}
+.pill{margin-top:16px;font-size:60px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.pl{position:absolute;top:690px;left:0;width:768px;height:60px;font-size:30px;font-weight:800}
+.pl span{position:absolute;width:180px;margin-left:-90px;text-align:center}
+.pl span:nth-child(1){left:96px}.pl span:nth-child(2){left:280px}.pl span:nth-child(3){left:464px}.pl span:nth-child(4){left:620px}
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.58" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="27.58" data-track-index="1"></canvas>
+<div id="sc-hook" class="clip scene" data-start="0.00" data-duration="2.67" data-track-index="2"><div class="t-m" id="hk1">Em Vênus</div><div class="t-xl" id="hk2">1 dia <span class="gold">&gt;</span> 1 ano</div></div>
+<div id="sc-pegadinha" class="clip scene" data-start="2.67" data-duration="2.50" data-track-index="2"><div class="t-xl" id="pg1">pegadinha?</div><div class="t-m gold" id="pg2">não.</div></div>
+<div id="sc-giro" class="clip scene" data-start="5.17" data-duration="5.90" data-track-index="2"><div class="t-m" id="gr1">1 volta em si mesmo</div><div class="num" id="gr2"><span id="gr-n">0</span><small> dias</small></div></div>
+<div id="sc-orbita" class="clip scene" data-start="11.07" data-duration="4.24" data-track-index="2"><div class="t-m" id="ob1">1 volta no Sol</div><div class="num" id="ob2"><span id="ob-n">0</span><small> dias</small></div><div class="cmp" id="ob3"><div><b>dia</b><i style="width:243px"></i>243</div><div><b>ano</b><i style="width:225px" class="y"></i>225</div></div></div>
+<div id="sc-contrario" class="clip scene" data-start="15.31" data-duration="2.22" data-track-index="2"><div class="t-l" id="ct1">gira ao</div><div class="t-xl gold" id="ct2">contrário ↻</div></div>
+<div id="sc-oeste" class="clip scene" data-start="17.53" data-duration="1.94" data-track-index="2"><div class="t-l" id="oe1">o Sol nasce no</div><div class="pill" id="oe2">OESTE</div></div>
+<div id="sc-calor" class="clip scene" data-start="19.47" data-duration="4.54" data-track-index="2"><div class="num hot" id="cl1"><span id="cl-n">0</span><small> °C</small></div><div class="t-m" id="cl2">derrete chumbo</div></div>
+<div id="sc-cta" class="clip scene" data-start="24.01" data-duration="3.57" data-track-index="2"><div class="t-l" id="cta1">Qual planeta</div><div class="t-l gold" id="cta2">no próximo?</div><div class="pl"><span>Mercúrio</span><span>Marte</span><span>Júpiter</span><span>Saturno</span></div><div class="pill" id="cta3">comenta ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="0.56" data-track-index="9"><span class="capin">Em Vênus,</span></div>
+<div id="cap1" class="clip cap" data-start="0.73" data-duration="0.68" data-track-index="9"><span class="capin">um dia dura</span></div>
+<div id="cap2" class="clip cap" data-start="1.38" data-duration="0.68" data-track-index="9"><span class="capin">mais que um</span></div>
+<div id="cap3" class="clip cap" data-start="2.03" data-duration="0.37" data-track-index="9"><span class="capin">ano.</span></div>
+<div id="cap4" class="clip cap" data-start="2.72" data-duration="1.21" data-track-index="9"><span class="capin">Parece pegadinha.</span></div>
+<div id="cap5" class="clip cap" data-start="3.90" data-duration="1.10" data-track-index="9"><span class="capin">Mas é verdade.</span></div>
+<div id="cap6" class="clip cap" data-start="5.22" data-duration="0.90" data-track-index="9"><span class="capin">Vênus gira tão</span></div>
+<div id="cap7" class="clip cap" data-start="6.09" data-duration="0.53" data-track-index="9"><span class="capin">devagar,</span></div>
+<div id="cap8" class="clip cap" data-start="6.59" data-duration="0.84" data-track-index="9"><span class="capin">que uma volta</span></div>
+<div id="cap9" class="clip cap" data-start="7.40" data-duration="0.72" data-track-index="9"><span class="capin">em torno de</span></div>
+<div id="cap10" class="clip cap" data-start="8.09" data-duration="0.84" data-track-index="9"><span class="capin">si mesmo leva</span></div>
+<div id="cap11" class="clip cap" data-start="8.90" data-duration="2.00" data-track-index="9"><span class="capin">243 dias.</span></div>
+<div id="cap12" class="clip cap" data-start="11.12" data-duration="0.62" data-track-index="9"><span class="capin">Já a volta</span></div>
+<div id="cap13" class="clip cap" data-start="11.71" data-duration="0.98" data-track-index="9"><span class="capin">inteira em torno</span></div>
+<div id="cap14" class="clip cap" data-start="12.66" data-duration="0.68" data-track-index="9"><span class="capin">do Sol leva</span></div>
+<div id="cap15" class="clip cap" data-start="13.31" data-duration="1.79" data-track-index="9"><span class="capin">só 225.</span></div>
+<div id="cap16" class="clip cap" data-start="15.36" data-duration="0.69" data-track-index="9"><span class="capin">E tem mais:</span></div>
+<div id="cap17" class="clip cap" data-start="16.02" data-duration="0.69" data-track-index="9"><span class="capin">ele gira ao</span></div>
+<div id="cap18" class="clip cap" data-start="16.68" data-duration="0.73" data-track-index="9"><span class="capin">contrário.</span></div>
+<div id="cap19" class="clip cap" data-start="17.58" data-duration="0.23" data-track-index="9"><span class="capin">Lá,</span></div>
+<div id="cap20" class="clip cap" data-start="17.79" data-duration="0.77" data-track-index="9"><span class="capin">o Sol nasce</span></div>
+<div id="cap21" class="clip cap" data-start="18.52" data-duration="0.73" data-track-index="9"><span class="capin">no oeste.</span></div>
+<div id="cap22" class="clip cap" data-start="19.52" data-duration="0.20" data-track-index="9"><span class="capin">Ah,</span></div>
+<div id="cap23" class="clip cap" data-start="19.70" data-duration="0.84" data-track-index="9"><span class="capin">e a superfície</span></div>
+<div id="cap24" class="clip cap" data-start="20.50" data-duration="1.93" data-track-index="9"><span class="capin">passa de 450</span></div>
+<div id="cap25" class="clip cap" data-start="22.40" data-duration="0.43" data-track-index="9"><span class="capin">°C.</span></div>
+<div id="cap26" class="clip cap" data-start="22.80" data-duration="0.99" data-track-index="9"><span class="capin">Derrete chumbo.</span></div>
+<div id="cap27" class="clip cap" data-start="24.06" data-duration="1.14" data-track-index="9"><span class="capin">Qual planeta você</span></div>
+<div id="cap28" class="clip cap" data-start="25.17" data-duration="1.01" data-track-index="9"><span class="capin">quer no próximo</span></div>
+<div id="cap29" class="clip cap" data-start="26.14" data-duration="0.52" data-track-index="9"><span class="capin">vídeo?</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="27.58" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="27.58" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = {"hook": 0, "pegadinha": 2.665, "giro": 5.168, "orbita": 11.069, "contrario": 15.313, "oeste": 17.534, "calor": 19.474, "cta": 24.011999999999997}, DUR = 27.58, W = 1080, H = 1920;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cl=x=>Math.max(0,Math.min(1,x)), ss=x=>{x=cl(x);return x*x*(3-2*x)}, lerp=(a,b,k)=>a+(b-a)*k;
+
+// ---------- three.js ----------
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById("gl"), antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H,false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03040a);
+const cam = new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
+
+// textura procedural (faixas + ruido com semente)
+function planetTex(seed, cols, bands, swirl){
+  const w=512,h=256,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h),r=rng(seed);
+  const N=64,grid=Array.from({length:N*N},()=>r());
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,f=t=>t*t*(3-2*t);const a=grid[(xi%N+N)%N+((yi%N+N)%N)*N],b=grid[((xi+1)%N+N)%N+((yi%N+N)%N)*N],c=grid[(xi%N+N)%N+(((yi+1)%N+N)%N)*N],d=grid[((xi+1)%N+N)%N+(((yi+1)%N+N)%N)*N];return lerp(lerp(a,b,f(xf)),lerp(c,d,f(xf)),f(yf))};
+  const fbm=(x,y)=>vn(x,y)*.5+vn(x*2,y*2)*.25+vn(x*4,y*4)*.125+vn(x*8,y*8)*.0625;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w*16,v=y/h*8;const q=fbm(u,v);const k=(Math.sin(v*bands+q*swirl)*.5+.5);
+    const i=Math.min(cols.length-2,Math.floor(k*(cols.length-1))),f=k*(cols.length-1)-i,A=cols[i],B=cols[i+1],o=(y*w+x)*4;
+    const sh=0.85+0.3*fbm(u*2+7,v*2);im.data[o]=Math.min(255,lerp(A[0],B[0],f)*sh);im.data[o+1]=Math.min(255,lerp(A[1],B[1],f)*sh);im.data[o+2]=Math.min(255,lerp(A[2],B[2],f)*sh);im.data[o+3]=255}
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t}
+function glowTex(rgb){const cv=document.createElement("canvas");cv.width=cv.height=256;const g=cv.getContext("2d"),gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,`rgba(${rgb},1)`);gr.addColorStop(.35,`rgba(${rgb},.45)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(cv)}
+function sphere(rad,tex,seg=96){return new THREE.Mesh(new THREE.SphereGeometry(rad,seg,seg/2),new THREE.MeshStandardMaterial({map:tex,roughness:.9,metalness:0}))}
+
+// estrelas
+{const r=rng(11),n=1800,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*6.283,b=Math.acos(2*r()-1),R=80;p[i*3]=R*Math.sin(b)*Math.cos(a);p[i*3+1]=R*Math.sin(b)*Math.sin(a);p[i*3+2]=R*Math.cos(b)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:.8})))}
+
+// Venus
+const venus = new THREE.Group(); scene.add(venus);
+const vMesh = sphere(1.6, planetTex(3,[[196,160,104],[222,192,138],[238,216,170],[248,234,200]],4,11)); venus.add(vMesh);
+const vMat = vMesh.material; vMat.emissive = new THREE.Color(0xff3a00); vMat.emissiveIntensity = 0;
+const atm = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex("255,190,110"),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55})); atm.scale.set(5.2,5.2,1); venus.add(atm);
+const pin = new THREE.Mesh(new THREE.SphereGeometry(.07,16,8), new THREE.MeshBasicMaterial({color:0x7fd0ff})); pin.position.set(0,0,1.62); vMesh.add(pin);
+// seta de rotacao (anel + ponta)
+const arrow = new THREE.Group(); venus.add(arrow); arrow.rotation.x = 1.25;
+const ringM = new THREE.MeshBasicMaterial({color:0xffc861, transparent:true, opacity:.95});
+arrow.add(new THREE.Mesh(new THREE.TorusGeometry(2.15,.035,8,120,Math.PI*1.5), ringM));
+const tip = new THREE.Mesh(new THREE.ConeGeometry(.13,.34,16), ringM); tip.position.set(2.15,0,0); tip.rotation.z = Math.PI; arrow.add(tip);
+
+// Sol
+const sun = new THREE.Group(); scene.add(sun);
+sun.add(new THREE.Mesh(new THREE.SphereGeometry(1,48,24), new THREE.MeshBasicMaterial({color:0xfff0c8})));
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex("255,170,60"),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})); sunGlow.scale.set(7,7,1); sun.add(sunGlow);
+const sunLight = new THREE.PointLight(0xfff1dd, 3.2, 0, 0); scene.add(sunLight);
+scene.add(new THREE.AmbientLight(0x404a66, .35));
+const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.6,.015,8,200), new THREE.MeshBasicMaterial({color:0x7fb4ff,transparent:true,opacity:.6})); orbit.rotation.x = Math.PI/2; scene.add(orbit);
+
+// planetas do final
+const others = new THREE.Group(); scene.add(others);
+const pl = [
+  {tex:planetTex(5,[[90,85,80],[140,135,128],[180,175,168]],14,10), r:.13},
+  {tex:planetTex(6,[[120,45,25],[180,80,45],[215,120,80]],6,8), r:.15},
+  {tex:planetTex(7,[[150,110,80],[210,170,130],[235,215,190],[190,120,80]],22,3), r:.22},
+  {tex:planetTex(8,[[170,140,90],[220,195,140],[240,225,185]],18,2), r:.17},
+].map((d,i)=>{const m=sphere(d.r,d.tex,64);others.add(m);return m});
+const satRing = new THREE.Mesh(new THREE.RingGeometry(.24,.38,64), new THREE.MeshBasicMaterial({color:0xd9c38f,side:THREE.DoubleSide,transparent:true,opacity:.8})); satRing.rotation.x = 1.2; pl[3].add(satRing);
+
+// ponto da tela -> mundo (no plano z=0, com a camera padrao)
+const BASE = new THREE.Vector3(0,0,7);
+function toWorld(px,py,z=0){cam.position.copy(BASE);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+  const v=new THREE.Vector3(px/W*2-1,-(py/H)*2+1,.5).unproject(cam).sub(cam.position).normalize();const d=(z-cam.position.z)/v.z;return cam.position.clone().add(v.multiplyScalar(d))}
+const P0 = toWorld(504, 900), VS = 0.55;
+[[216,880],[400,880],[584,880],[750,880]].forEach(([x,y],i)=>pl[i].position.copy(toWorld(x,y)));
+
+function render(t){
+  const sc = t<S.pegadinha?"hook":t<S.giro?"peg":t<S.orbita?"giro":t<S.contrario?"orb":t<S.oeste?"contra":t<S.calor?"oeste":t<S.cta?"calor":"cta";
+  // padrao: close de Venus
+  venus.visible = sc!=="cta"; others.visible = sc==="cta"; orbit.visible = sc==="orb";
+  venus.position.copy(P0); venus.scale.setScalar(VS); arrow.visible = (sc==="giro"||sc==="contra");
+  vMat.emissiveIntensity = 0; atm.material.color.setRGB(1,1,1);
+  sun.position.set(-14,6,10); sun.visible = false; sunLight.position.set(-14,6,10);
+  let camPos = BASE.clone(), look = new THREE.Vector3(0,0,0);
+  let spin = t*0.08;                         // rotacao lenta (sentido "ao contrario")
+  if(sc==="peg"){ const k=ss((t-S.pegadinha)/1.6); camPos.z = lerp(7,5.2,k); camPos.y = lerp(0,P0.y*0.28,k); look.y = P0.y*0.28*k; }
+  if(sc==="giro"){ const k=t-S.giro; arrow.rotation.z = -k*0.6; }
+  if(sc==="orb"){ const k=(t-S.orbita)/(S.contrario-S.orbita), a=-ss(Math.min(1,k*1.05))*6.283 - 1.2, c=ss(k*3);
+    sun.visible=true; sun.position.copy(P0); sun.scale.setScalar(.5); sunLight.position.copy(P0);
+    venus.position.set(P0.x+Math.cos(a)*2.6, P0.y, P0.z+Math.sin(a)*2.6); venus.scale.setScalar(.2);
+    orbit.position.copy(P0);
+    camPos.set(P0.x*(1-c), lerp(0,P0.y+5.2,c), lerp(7,6.4,c)); look.set(P0.x*(1-c), lerp(0,P0.y+0.9,c), P0.z); }
+  if(sc==="contra"){ const k=t-S.contrario; arrow.rotation.z = k*0.9; arrow.rotation.y = Math.PI; }
+  if(sc==="oeste"){ const k=(t-S.oeste)/(S.calor-S.oeste);
+    venus.position.set(0,-13.2,-3); venus.scale.setScalar(7.4); atm.material.opacity=.0;
+    sun.visible=true; sun.scale.setScalar(.55); sun.position.set(-2.2, lerp(-3.4,-0.4,ss(k*1.2)), -18); sunLight.position.set(-2,6,-10);
+    camPos.set(0,-1.5,6); look.set(0,-1.5,-10); }
+  if(sc==="calor"){ const k=cl((t-S.calor)/2.4); vMat.emissiveIntensity = 0.85*k; atm.material.color.setRGB(1, 1-0.55*k, 1-0.8*k); camPos.z = lerp(7,6.0,k); }
+  if(sc!=="oeste") atm.material.opacity=.55;
+  if(sc==="cta"){ pl.forEach((m,i)=>{m.rotation.y = t*0.5+i}); }
+  vMesh.rotation.y = -spin*1.0 + (sc==="contra"? -(t-S.contrario)*0.9 : 0);
+  vMesh.rotation.x = 0.12;
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  renderer.render(scene, cam);
+}
+
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+tl.fromTo("#hk1",{y:-20,opacity:.9},{y:0,opacity:1,duration:.3,ease:"power3.out"},0.0001);
+tl.fromTo("#hk2",{scale:1.12,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#pg1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},2.71);
+tl.fromTo("#pg2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},3.87);
+tl.fromTo("#gr1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},5.22);
+tl.fromTo("#gr2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},8.47);
+tl.fromTo({n:0},{n:0},{n:243,duration:1.80,ease:"power2.out",onUpdate:function(){document.querySelector("#gr-n").textContent=Math.round(this.targets()[0].n)}},8.57);
+tl.fromTo("#ob1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},11.12);
+tl.fromTo("#ob2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},11.47);
+tl.fromTo({n:0},{n:0},{n:225,duration:2.40,ease:"power2.out",onUpdate:function(){document.querySelector("#ob-n").textContent=Math.round(this.targets()[0].n)}},11.57);
+tl.fromTo("#ob3",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},13.77);
+tl.fromTo("#ct1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},15.36);
+tl.fromTo("#ct2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},15.66);
+tl.fromTo("#oe1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},17.58);
+tl.fromTo("#oe2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},18.03);
+tl.fromTo("#cl1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},19.57);
+tl.fromTo({n:0},{n:0},{n:450,duration:2.20,ease:"power2.out",onUpdate:function(){document.querySelector("#cl-n").textContent=Math.round(this.targets()[0].n)}},19.67);
+tl.fromTo("#cl2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},22.45);
+tl.fromTo("#cta1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},24.06);
+tl.fromTo("#cta2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},24.26);
+tl.fromTo(".pl",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},24.61);
+tl.fromTo("#cta3",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},25.21);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.73);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},1.38);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},2.03);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},2.72);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.90);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.22);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.09);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.59);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.40);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.09);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.90);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.12);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.71);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.66);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.31);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.36);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.02);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.68);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.58);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.79);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},18.52);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.52);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.70);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.50);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.40);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.80);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.06);
+tl.fromTo("#cap28 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},25.17);
+tl.fromTo("#cap29 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.14);
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

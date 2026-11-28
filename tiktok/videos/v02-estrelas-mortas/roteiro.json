@@ -1,0 +1,43 @@
+{
+ "voice": "pm_alex",
+ "speed": 1.05,
+ "lines": [
+  {
+   "text": "Essa estrela que você tá vendo… pode nem existir mais.",
+   "pause": 0.5
+  },
+  {
+   "text": "Sabe por quê?",
+   "pause": 0.35
+  },
+  {
+   "text": "A luz demora pra atravessar o espaço.",
+   "pause": 0.3
+  },
+  {
+   "text": "A luz de Betelgeuse, por exemplo, leva mais de quinhentos anos pra chegar aqui.",
+   "pause": 0.35,
+   "legenda": "A luz de Betelgeuse, por exemplo, leva mais de 500 anos pra chegar aqui."
+  },
+  {
+   "text": "Então você vê ela como ela era séculos atrás.",
+   "pause": 0.3
+  },
+  {
+   "text": "Olhar pro céu é olhar pro passado.",
+   "pause": 0.45
+  },
+  {
+   "text": "E Betelgeuse tá no fim da vida. Um dia, vai explodir.",
+   "pause": 0.3
+  },
+  {
+   "text": "Se ela explodir hoje, a gente só vai ver daqui a séculos.",
+   "pause": 0.4
+  },
+  {
+   "text": "Você acha que ela já explodiu? Comenta aí.",
+   "pause": 0.2
+  }
+ ]
+}

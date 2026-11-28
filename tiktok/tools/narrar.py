@@ -1,8 +1,10 @@
 """Gera narracao Kokoro frase a frase + trilha ambiente + timings de legenda.
 uso: python3 narrar.py roteiro.json pasta_assets
-roteiro.json: {"voice":"pm_alex","speed":1.05,"lines":[{"text":"...","pause":0.35}, ...]}
+roteiro.json: {"voice":"pm_alex","speed":1.05,"lines":[{"text":"falado","legenda":"opcional, com algarismos","pause":0.35}, ...]}
 """
 import json, sys, re, numpy as np, soundfile as sf
+def falado(txt):  # peso de tempo: numeros contam como falados por extenso
+    return re.sub(r"\d", "x"*8, txt.replace("°C", " graus"))
 from kokoro_onnx import Kokoro
 import os
 K = os.environ.get("KOKORO_DIR", os.path.expanduser("~/.cache/kokoro")) + "/"
@@ -14,17 +16,17 @@ for ln in cfg["lines"]:
     # corta silencio das pontas
     idx = np.where(np.abs(s) > 0.01)[0]; s = s[max(idx[0]-240,0): idx[-1]+480]
     d = len(s)/SR
-    words = ln["text"].split()
+    words = ln.get("legenda", ln["text"]).split()
     # grupos de legenda: ate 4 palavras, tempo proporcional a caracteres
     groups, cur = [], []
     for w in words:
         cur.append(w)
         if len(cur) >= 3 or re.search(r"[.,!?…]$", w): groups.append(cur); cur = []
     if cur: groups.append(cur)
-    tot = sum(len(" ".join(g)) for g in groups); gt = t
+    tot = sum(len(falado(" ".join(g))) for g in groups); gt = t  # legenda pode usar algarismos
     caps = []
     for g in groups:
-        gd = d * len(" ".join(g)) / tot
+        gd = d * len(falado(" ".join(g))) / tot
         caps.append({"text": " ".join(g), "start": round(gt, 3), "end": round(gt+gd, 3)}); gt += gd
     lines.append({"text": ln["text"], "start": round(t, 3), "end": round(t+d, 3), "captions": caps})
     chunks.append(s); p = ln.get("pause", 0.3); chunks.append(np.zeros(int(SR*p))); t += d + p

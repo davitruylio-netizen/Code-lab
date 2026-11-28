@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<style>
+/* Estilo 3D: three.js, luz quente do Sol, fundo escuro */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:96px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)}
+.num{font-size:120px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:52px;color:var(--ink)}
+.num.hot{color:var(--hot)}
+.cmp{margin-top:330px;display:flex;flex-direction:column;gap:12px;font-size:40px;font-weight:800;background:rgba(3,4,10,.7);padding:18px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5)}
+.cmp div{display:flex;align-items:center;gap:14px}
+.cmp b{width:80px;text-align:left}
+.cmp i{display:block;height:28px;border-radius:8px;background:var(--gold)}
+.cmp i.y{background:#7fb4ff}
+.pill{margin-top:16px;font-size:60px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.pl{position:absolute;top:690px;left:0;width:768px;height:60px;font-size:30px;font-weight:800}
+.pl span{position:absolute;width:180px;margin-left:-90px;text-align:center}
+.pl span:nth-child(1){left:96px}.pl span:nth-child(2){left:280px}.pl span:nth-child(3){left:464px}.pl span:nth-child(4){left:620px}
+__CAPCSS__
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="__DUR__" data-track-index="1"></canvas>
+__SCENES__
+__CAPS__
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="__DUR__" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="__DUR__" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = __S__, DUR = __DUR__, W = 1080, H = 1920;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cl=x=>Math.max(0,Math.min(1,x)), ss=x=>{x=cl(x);return x*x*(3-2*x)}, lerp=(a,b,k)=>a+(b-a)*k;
+
+// ---------- three.js ----------
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById("gl"), antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H,false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03040a);
+const cam = new THREE.PerspectiveCamera(40, W/H, 0.1, 200);
+
+// textura procedural (faixas + ruido com semente)
+function planetTex(seed, cols, bands, swirl){
+  const w=512,h=256,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h),r=rng(seed);
+  const N=64,grid=Array.from({length:N*N},()=>r());
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,f=t=>t*t*(3-2*t);const a=grid[(xi%N+N)%N+((yi%N+N)%N)*N],b=grid[((xi+1)%N+N)%N+((yi%N+N)%N)*N],c=grid[(xi%N+N)%N+(((yi+1)%N+N)%N)*N],d=grid[((xi+1)%N+N)%N+(((yi+1)%N+N)%N)*N];return lerp(lerp(a,b,f(xf)),lerp(c,d,f(xf)),f(yf))};
+  const fbm=(x,y)=>vn(x,y)*.5+vn(x*2,y*2)*.25+vn(x*4,y*4)*.125+vn(x*8,y*8)*.0625;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w*16,v=y/h*8;const q=fbm(u,v);const k=(Math.sin(v*bands+q*swirl)*.5+.5);
+    const i=Math.min(cols.length-2,Math.floor(k*(cols.length-1))),f=k*(cols.length-1)-i,A=cols[i],B=cols[i+1],o=(y*w+x)*4;
+    const sh=0.85+0.3*fbm(u*2+7,v*2);im.data[o]=Math.min(255,lerp(A[0],B[0],f)*sh);im.data[o+1]=Math.min(255,lerp(A[1],B[1],f)*sh);im.data[o+2]=Math.min(255,lerp(A[2],B[2],f)*sh);im.data[o+3]=255}
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t}
+function glowTex(rgb){const cv=document.createElement("canvas");cv.width=cv.height=256;const g=cv.getContext("2d"),gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,`rgba(${rgb},1)`);gr.addColorStop(.35,`rgba(${rgb},.45)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(cv)}
+function sphere(rad,tex,seg=96){return new THREE.Mesh(new THREE.SphereGeometry(rad,seg,seg/2),new THREE.MeshStandardMaterial({map:tex,roughness:.9,metalness:0}))}
+
+// estrelas
+{const r=rng(11),n=1800,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*6.283,b=Math.acos(2*r()-1),R=80;p[i*3]=R*Math.sin(b)*Math.cos(a);p[i*3+1]=R*Math.sin(b)*Math.sin(a);p[i*3+2]=R*Math.cos(b)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:.8})))}
+
+// Venus
+const venus = new THREE.Group(); scene.add(venus);
+const vMesh = sphere(1.6, planetTex(3,[[196,160,104],[222,192,138],[238,216,170],[248,234,200]],4,11)); venus.add(vMesh);
+const vMat = vMesh.material; vMat.emissive = new THREE.Color(0xff3a00); vMat.emissiveIntensity = 0;
+const atm = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex("255,190,110"),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55})); atm.scale.set(5.2,5.2,1); venus.add(atm);
+const pin = new THREE.Mesh(new THREE.SphereGeometry(.07,16,8), new THREE.MeshBasicMaterial({color:0x7fd0ff})); pin.position.set(0,0,1.62); vMesh.add(pin);
+// seta de rotacao (anel + ponta)
+const arrow = new THREE.Group(); venus.add(arrow); arrow.rotation.x = 1.25;
+const ringM = new THREE.MeshBasicMaterial({color:0xffc861, transparent:true, opacity:.95});
+arrow.add(new THREE.Mesh(new THREE.TorusGeometry(2.15,.035,8,120,Math.PI*1.5), ringM));
+const tip = new THREE.Mesh(new THREE.ConeGeometry(.13,.34,16), ringM); tip.position.set(2.15,0,0); tip.rotation.z = Math.PI; arrow.add(tip);
+
+// Sol
+const sun = new THREE.Group(); scene.add(sun);
+sun.add(new THREE.Mesh(new THREE.SphereGeometry(1,48,24), new THREE.MeshBasicMaterial({color:0xfff0c8})));
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex("255,170,60"),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})); sunGlow.scale.set(7,7,1); sun.add(sunGlow);
+const sunLight = new THREE.PointLight(0xfff1dd, 3.2, 0, 0); scene.add(sunLight);
+scene.add(new THREE.AmbientLight(0x404a66, .35));
+const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.6,.015,8,200), new THREE.MeshBasicMaterial({color:0x7fb4ff,transparent:true,opacity:.6})); orbit.rotation.x = Math.PI/2; scene.add(orbit);
+
+// planetas do final
+const others = new THREE.Group(); scene.add(others);
+const pl = [
+  {tex:planetTex(5,[[90,85,80],[140,135,128],[180,175,168]],14,10), r:.13},
+  {tex:planetTex(6,[[120,45,25],[180,80,45],[215,120,80]],6,8), r:.15},
+  {tex:planetTex(7,[[150,110,80],[210,170,130],[235,215,190],[190,120,80]],22,3), r:.22},
+  {tex:planetTex(8,[[170,140,90],[220,195,140],[240,225,185]],18,2), r:.17},
+].map((d,i)=>{const m=sphere(d.r,d.tex,64);others.add(m);return m});
+const satRing = new THREE.Mesh(new THREE.RingGeometry(.24,.38,64), new THREE.MeshBasicMaterial({color:0xd9c38f,side:THREE.DoubleSide,transparent:true,opacity:.8})); satRing.rotation.x = 1.2; pl[3].add(satRing);
+
+// ponto da tela -> mundo (no plano z=0, com a camera padrao)
+const BASE = new THREE.Vector3(0,0,7);
+function toWorld(px,py,z=0){cam.position.copy(BASE);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+  const v=new THREE.Vector3(px/W*2-1,-(py/H)*2+1,.5).unproject(cam).sub(cam.position).normalize();const d=(z-cam.position.z)/v.z;return cam.position.clone().add(v.multiplyScalar(d))}
+const P0 = toWorld(504, 900), VS = 0.55;
+[[216,880],[400,880],[584,880],[750,880]].forEach(([x,y],i)=>pl[i].position.copy(toWorld(x,y)));
+
+function render(t){
+  const sc = t<S.pegadinha?"hook":t<S.giro?"peg":t<S.orbita?"giro":t<S.contrario?"orb":t<S.oeste?"contra":t<S.calor?"oeste":t<S.cta?"calor":"cta";
+  // padrao: close de Venus
+  venus.visible = sc!=="cta"; others.visible = sc==="cta"; orbit.visible = sc==="orb";
+  venus.position.copy(P0); venus.scale.setScalar(VS); arrow.visible = (sc==="giro"||sc==="contra");
+  vMat.emissiveIntensity = 0; atm.material.color.setRGB(1,1,1);
+  sun.position.set(-14,6,10); sun.visible = false; sunLight.position.set(-14,6,10);
+  let camPos = BASE.clone(), look = new THREE.Vector3(0,0,0);
+  let spin = t*0.08;                         // rotacao lenta (sentido "ao contrario")
+  if(sc==="peg"){ const k=ss((t-S.pegadinha)/1.6); camPos.z = lerp(7,5.2,k); camPos.y = lerp(0,P0.y*0.28,k); look.y = P0.y*0.28*k; }
+  if(sc==="giro"){ const k=t-S.giro; arrow.rotation.z = -k*0.6; }
+  if(sc==="orb"){ const k=(t-S.orbita)/(S.contrario-S.orbita), a=-ss(Math.min(1,k*1.05))*6.283 - 1.2, c=ss(k*3);
+    sun.visible=true; sun.position.copy(P0); sun.scale.setScalar(.5); sunLight.position.copy(P0);
+    venus.position.set(P0.x+Math.cos(a)*2.6, P0.y, P0.z+Math.sin(a)*2.6); venus.scale.setScalar(.2);
+    orbit.position.copy(P0);
+    camPos.set(P0.x*(1-c), lerp(0,P0.y+5.2,c), lerp(7,6.4,c)); look.set(P0.x*(1-c), lerp(0,P0.y+0.9,c), P0.z); }
+  if(sc==="contra"){ const k=t-S.contrario; arrow.rotation.z = k*0.9; arrow.rotation.y = Math.PI; }
+  if(sc==="oeste"){ const k=(t-S.oeste)/(S.calor-S.oeste);
+    venus.position.set(0,-13.2,-3); venus.scale.setScalar(7.4); atm.material.opacity=.0;
+    sun.visible=true; sun.scale.setScalar(.55); sun.position.set(-2.2, lerp(-3.4,-0.4,ss(k*1.2)), -18); sunLight.position.set(-2,6,-10);
+    camPos.set(0,-1.5,6); look.set(0,-1.5,-10); }
+  if(sc==="calor"){ const k=cl((t-S.calor)/2.4); vMat.emissiveIntensity = 0.85*k; atm.material.color.setRGB(1, 1-0.55*k, 1-0.8*k); camPos.z = lerp(7,6.0,k); }
+  if(sc!=="oeste") atm.material.opacity=.55;
+  if(sc==="cta"){ pl.forEach((m,i)=>{m.rotation.y = t*0.5+i}); }
+  vMesh.rotation.y = -spin*1.0 + (sc==="contra"? -(t-S.contrario)*0.9 : 0);
+  vMesh.rotation.x = 0.12;
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  renderer.render(scene, cam);
+}
+
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+__SCENEJS__
+__CAPJS__
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+ "duration": 27.58,
+ "lines": [
+  {
+   "text": "Em Vênus, um dia dura mais que um ano.",
+   "start": 0.25,
+   "end": 2.315,
+   "captions": [
+    {
+     "text": "Em Vênus,",
+     "start": 0.25,
+     "end": 0.781
+    },
+    {
+     "text": "um dia dura",
+     "start": 0.781,
+     "end": 1.43
+    },
+    {
+     "text": "mais que um",
+     "start": 1.43,
+     "end": 2.079
+    },
+    {
+     "text": "ano.",
+     "start": 2.079,
+     "end": 2.315
+    }
+   ]
+  },
+  {
+   "text": "Parece pegadinha. Mas é verdade.",
+   "start": 2.765,
+   "end": 4.918,
+   "captions": [
+    {
+     "text": "Parece pegadinha.",
+     "start": 2.765,
+     "end": 3.946
+    },
+    {
+     "text": "Mas é verdade.",
+     "start": 3.946,
+     "end": 4.918
+    }
+   ]
+  },
+  {
+   "text": "Vênus gira tão devagar, que uma volta em torno de si mesmo leva duzentos e quarenta e três dias.",
+   "start": 5.268,
+   "end": 10.819,
+   "captions": [
+    {
+     "text": "Vênus gira tão",
+     "start": 5.268,
+     "end": 6.141
+    },
+    {
+     "text": "devagar,",
+     "start": 6.141,
+     "end": 6.64
+    },
+    {
+     "text": "que uma volta",
+     "start": 6.64,
+     "end": 7.451
+    },
+    {
+     "text": "em torno de",
+     "start": 7.451,
+     "end": 8.137
+    },
+    {
+     "text": "si mesmo leva",
+     "start": 8.137,
+     "end": 8.948
+    },
+    {
+     "text": "243 dias.",
+     "start": 8.948,
+     "end": 10.819
+    }
+   ]
+  },
+  {
+   "text": "Já a volta inteira em torno do Sol leva só duzentos e vinte e cinco.",
+   "start": 11.169,
+   "end": 15.013,
+   "captions": [
+    {
+     "text": "Já a volta",
+     "start": 11.169,
+     "end": 11.76
+    },
+    {
+     "text": "inteira em torno",
+     "start": 11.76,
+     "end": 12.707
+    },
+    {
+     "text": "do Sol leva",
+     "start": 12.707,
+     "end": 13.357
+    },
+    {
+     "text": "só 225.",
+     "start": 13.357,
+     "end": 15.013
+    }
+   ]
+  },
+  {
+   "text": "E tem mais: ele gira ao contrário.",
+   "start": 15.413,
+   "end": 17.334,
+   "captions": [
+    {
+     "text": "E tem mais:",
+     "start": 15.413,
+     "end": 16.074
+    },
+    {
+     "text": "ele gira ao",
+     "start": 16.074,
+     "end": 16.734
+    },
+    {
+     "text": "contrário.",
+     "start": 16.734,
+     "end": 17.334
+    }
+   ]
+  },
+  {
+   "text": "Lá, o Sol nasce no oeste.",
+   "start": 17.634,
+   "end": 19.174,
+   "captions": [
+    {
+     "text": "Lá,",
+     "start": 17.634,
+     "end": 17.835
+    },
+    {
+     "text": "o Sol nasce",
+     "start": 17.835,
+     "end": 18.571
+    },
+    {
+     "text": "no oeste.",
+     "start": 18.571,
+     "end": 19.174
+    }
+   ]
+  },
+  {
+   "text": "Ah, e a superfície passa de quatrocentos e cinquenta graus. Derrete chumbo.",
+   "start": 19.574,
+   "end": 23.712,
+   "captions": [
+    {
+     "text": "Ah,",
+     "start": 19.574,
+     "end": 19.746
+    },
+    {
+     "text": "e a superfície",
+     "start": 19.746,
+     "end": 20.551
+    },
+    {
+     "text": "passa de 450",
+     "start": 20.551,
+     "end": 22.448
+    },
+    {
+     "text": "°C.",
+     "start": 22.448,
+     "end": 22.85
+    },
+    {
+     "text": "Derrete chumbo.",
+     "start": 22.85,
+     "end": 23.712
+    }
+   ]
+  },
+  {
+   "text": "Qual planeta você quer no próximo vídeo?",
+   "start": 24.112,
+   "end": 26.582,
+   "captions": [
+    {
+     "text": "Qual planeta você",
+     "start": 24.112,
+     "end": 25.217
+    },
+    {
+     "text": "quer no próximo",
+     "start": 25.217,
+     "end": 26.192
+    },
+    {
+     "text": "vídeo?",
+     "start": 26.192,
+     "end": 26.582
+    }
+   ]
+  }
+ ]
+}

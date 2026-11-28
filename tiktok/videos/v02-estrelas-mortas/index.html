@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+/* Estilo 2D chapado: cores solidas, formas simples, sem brilho realista */
+:root{ --ground:#1b2a4a; --deep:#0f1a33; --ink:#fff4dc; --coral:#ff6b5b; --mustard:#f6c445; --teal:#3fb8af; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Nunito";color:var(--ink)}
+#sky{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:40px;text-align:center;gap:6px;z-index:10}
+.t-l{font-size:62px;font-weight:800;line-height:1.1}
+.t-xl{font-size:92px;font-weight:900;line-height:1.0}
+.coral{color:var(--coral)} .mustard{color:var(--mustard)}
+.tag{font-size:50px;font-weight:800;padding:10px 34px;border-radius:999px;background:var(--deep);border:4px solid var(--mustard)}
+.coralbg{background:var(--coral);border-color:var(--coral);color:#2a0d0a}
+.counter{font-size:120px;font-weight:900;color:var(--mustard);margin-top:10px;line-height:1}
+.counter small{font-size:56px;color:var(--ink)}
+.eq{font-size:90px;font-weight:900;color:var(--teal);line-height:.9}
+.btns{display:flex;gap:40px;margin-top:40px}
+.btn{font-size:64px;font-weight:900;padding:18px 56px;border-radius:26px;background:var(--teal);color:var(--deep);box-shadow:0 10px 0 #23736d}
+.btn.alt{background:var(--coral);box-shadow:0 10px 0 #a63b30}
+.pill{margin-top:56px;font-size:52px;font-weight:900;padding:14px 48px;border-radius:999px;background:var(--mustard);color:var(--deep)}
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28.59" data-width="1080" data-height="1920">
+<canvas id="sky" class="clip" width="1080" height="1920" data-start="0" data-duration="28.59" data-track-index="1"></canvas>
+<div id="sc-hook" class="clip scene" data-start="0.00" data-duration="3.90" data-track-index="2"><div class="t-l" id="hk1">Essa estrela</div><div class="t-xl coral" id="hk2">pode nem</div><div class="t-xl coral" id="hk3">existir mais.</div></div>
+<div id="sc-porque" class="clip scene" data-start="3.90" data-duration="1.24" data-track-index="2"><div class="t-xl" id="pq">Sabe por quê?</div></div>
+<div id="sc-luz" class="clip scene" data-start="5.14" data-duration="7.10" data-track-index="2"><div class="tag" id="lz1">a luz viaja…</div><div class="counter" id="lz2"><span id="lz-n">0</span><small> anos</small></div></div>
+<div id="sc-seculos" class="clip scene" data-start="12.24" data-duration="3.20" data-track-index="2"><div class="t-l" id="sc1">você vê ela como</div><div class="t-xl mustard" id="sc2">séculos atrás</div></div>
+<div id="sc-passado" class="clip scene" data-start="15.44" data-duration="2.41" data-track-index="2"><div class="t-l" id="ps1">olhar pro céu</div><div class="eq" id="ps2">=</div><div class="t-xl mustard" id="ps3">olhar pro passado</div></div>
+<div id="sc-fim" class="clip scene" data-start="17.85" data-duration="3.44" data-track-index="2"><div class="tag coralbg" id="fm1">Betelgeuse: fim da vida</div></div>
+<div id="sc-hoje" class="clip scene" data-start="21.29" data-duration="3.75" data-track-index="2"><div class="t-l" id="hj1">se explodir hoje…</div><div class="t-l mustard" id="hj2">a gente só vê</div><div class="t-l mustard" id="hj3">daqui a séculos</div></div>
+<div id="sc-cta" class="clip scene" data-start="25.04" data-duration="3.55" data-track-index="2"><div class="t-l" id="ct1">Ela já explodiu?</div><div class="btns"><div class="btn" id="ct2">SIM</div><div class="btn alt" id="ct3">NÃO</div></div><div class="pill" id="ct4">comenta ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="1.05" data-track-index="9"><span class="capin">Essa estrela que</span></div>
+<div id="cap1" class="clip cap" data-start="1.22" data-duration="0.92" data-track-index="9"><span class="capin">você tá vendo…</span></div>
+<div id="cap2" class="clip cap" data-start="2.11" data-duration="1.05" data-track-index="9"><span class="capin">pode nem existir</span></div>
+<div id="cap3" class="clip cap" data-start="3.13" data-duration="0.45" data-track-index="9"><span class="capin">mais.</span></div>
+<div id="cap4" class="clip cap" data-start="3.95" data-duration="1.02" data-track-index="9"><span class="capin">Sabe por quê?</span></div>
+<div id="cap5" class="clip cap" data-start="5.19" data-duration="0.76" data-track-index="9"><span class="capin">A luz demora</span></div>
+<div id="cap6" class="clip cap" data-start="5.92" data-duration="1.00" data-track-index="9"><span class="capin">pra atravessar o</span></div>
+<div id="cap7" class="clip cap" data-start="6.89" data-duration="0.56" data-track-index="9"><span class="capin">espaço.</span></div>
+<div id="cap8" class="clip cap" data-start="7.62" data-duration="0.42" data-track-index="9"><span class="capin">A luz de</span></div>
+<div id="cap9" class="clip cap" data-start="8.01" data-duration="0.57" data-track-index="9"><span class="capin">Betelgeuse,</span></div>
+<div id="cap10" class="clip cap" data-start="8.55" data-duration="0.62" data-track-index="9"><span class="capin">por exemplo,</span></div>
+<div id="cap11" class="clip cap" data-start="9.14" data-duration="0.62" data-track-index="9"><span class="capin">leva mais de</span></div>
+<div id="cap12" class="clip cap" data-start="9.73" data-duration="1.65" data-track-index="9"><span class="capin">500 anos pra</span></div>
+<div id="cap13" class="clip cap" data-start="11.35" data-duration="0.72" data-track-index="9"><span class="capin">chegar aqui.</span></div>
+<div id="cap14" class="clip cap" data-start="12.29" data-duration="0.91" data-track-index="9"><span class="capin">Então você vê</span></div>
+<div id="cap15" class="clip cap" data-start="13.16" data-duration="0.84" data-track-index="9"><span class="capin">ela como ela</span></div>
+<div id="cap16" class="clip cap" data-start="13.97" data-duration="1.35" data-track-index="9"><span class="capin">era séculos atrás.</span></div>
+<div id="cap17" class="clip cap" data-start="15.49" data-duration="0.83" data-track-index="9"><span class="capin">Olhar pro céu</span></div>
+<div id="cap18" class="clip cap" data-start="16.29" data-duration="0.71" data-track-index="9"><span class="capin">é olhar pro</span></div>
+<div id="cap19" class="clip cap" data-start="16.96" data-duration="0.62" data-track-index="9"><span class="capin">passado.</span></div>
+<div id="cap20" class="clip cap" data-start="17.90" data-duration="0.99" data-track-index="9"><span class="capin">E Betelgeuse tá</span></div>
+<div id="cap21" class="clip cap" data-start="18.86" data-duration="0.61" data-track-index="9"><span class="capin">no fim da</span></div>
+<div id="cap22" class="clip cap" data-start="19.44" data-duration="0.35" data-track-index="9"><span class="capin">vida.</span></div>
+<div id="cap23" class="clip cap" data-start="19.76" data-duration="0.48" data-track-index="9"><span class="capin">Um dia,</span></div>
+<div id="cap24" class="clip cap" data-start="20.21" data-duration="0.96" data-track-index="9"><span class="capin">vai explodir.</span></div>
+<div id="cap25" class="clip cap" data-start="21.34" data-duration="0.98" data-track-index="9"><span class="capin">Se ela explodir</span></div>
+<div id="cap26" class="clip cap" data-start="22.29" data-duration="0.35" data-track-index="9"><span class="capin">hoje,</span></div>
+<div id="cap27" class="clip cap" data-start="22.61" data-duration="0.66" data-track-index="9"><span class="capin">a gente só</span></div>
+<div id="cap28" class="clip cap" data-start="23.24" data-duration="0.85" data-track-index="9"><span class="capin">vai ver daqui</span></div>
+<div id="cap29" class="clip cap" data-start="24.06" data-duration="0.76" data-track-index="9"><span class="capin">a séculos.</span></div>
+<div id="cap30" class="clip cap" data-start="25.09" data-duration="0.82" data-track-index="9"><span class="capin">Você acha que</span></div>
+<div id="cap31" class="clip cap" data-start="25.89" data-duration="1.01" data-track-index="9"><span class="capin">ela já explodiu?</span></div>
+<div id="cap32" class="clip cap" data-start="26.87" data-duration="0.80" data-track-index="9"><span class="capin">Comenta aí.</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="28.59" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="28.59" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = {"hook": 0, "porque": 3.9010000000000002, "luz": 5.140000000000001, "seculos": 12.236, "passado": 15.439, "fim": 17.852, "hoje": 21.293999999999997, "cta": 25.044999999999998, "boom": 20.261}, DUR = 28.59;
+const C = {sky:"#1b2a4a", deep:"#0f1a33", ink:"#fff4dc", coral:"#ff6b5b", mustard:"#f6c445", teal:"#3fb8af", green:"#7bd389", city:"#13203d"};
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const r = rng(7);
+const stars = Array.from({length:70},()=>({x:40+r()*1000,y:40+r()*1200,s:r()*10+5,p:r()*6.28,c:r()<.7?C.ink:C.mustard}));
+const bld = []; {let x=-10; while(x<1100){const w=90+r()*110,h=160+r()*260; bld.push({x,w,h,win:Array.from({length:12},()=>r()<.45)}); x+=w+6;}}
+const cv=document.getElementById("sky"), c=cv.getContext("2d"), CX=504;
+const cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-cl(x),3), eb=x=>{x=cl(x);const s=1.7;return 1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2)};
+function circ(x,y,rad,col){c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(0,rad),0,6.283);c.fill()}
+function sparkle(x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fill()}
+function burst(x,y,rad,n,col,rot){c.fillStyle=col;c.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n, rr=i%2?rad*0.55:rad;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}
+function earth(x,y,rad){circ(x,y,rad,C.teal);c.save();c.beginPath();c.arc(x,y,rad,0,6.283);c.clip();circ(x-rad*.35,y-rad*.2,rad*.45,C.green);circ(x+rad*.45,y+rad*.4,rad*.32,C.green);circ(x+rad*.5,y-rad*.6,rad*.18,C.green);c.restore()}
+function betel(x,y,rad,t,wob){c.globalAlpha=.25;circ(x,y,rad*1.7+6*Math.sin(t*3),C.coral);c.globalAlpha=.45;circ(x,y,rad*1.3+4*Math.sin(t*3+1),C.coral);c.globalAlpha=1;
+  c.fillStyle=C.coral;c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283, rr=rad*(1+wob*0.06*Math.sin(a*5+t*4)+wob*0.04*Math.sin(a*3-t*3));c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill();
+  circ(x-rad*.3,y-rad*.3,rad*.22,"#ff8f82")}
+function dashed(x1,y1,x2,y2){c.strokeStyle="rgba(255,244,220,.45)";c.lineWidth=6;c.setLineDash([18,18]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function pulse(x,y){c.fillStyle=C.mustard;c.beginPath();c.ellipse(x,y,14,34,0,0,6.283);c.fill();c.globalAlpha=.35;c.beginPath();c.ellipse(x,y-30,10,40,0,0,6.283);c.fill();c.globalAlpha=1}
+function snail(x,y){c.fillStyle="#c9a27e";c.beginPath();c.ellipse(x+10,y+18,46,14,0,0,6.283);c.fill();circ(x,y,30,"#e0b0ff");c.strokeStyle="#7d4fa0";c.lineWidth=5;c.beginPath();for(let i=0;i<40;i++){const a=i*0.4,rr=2+i*0.6;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.stroke();
+  c.strokeStyle="#c9a27e";c.lineWidth=5;c.beginPath();c.moveTo(x+46,y+10);c.lineTo(x+58,y-22);c.moveTo(x+38,y+8);c.lineTo(x+42,y-24);c.stroke();circ(x+58,y-22,5,"#3b2a1a");circ(x+42,y-24,5,"#3b2a1a")}
+function kid(x,y,s){c.fillStyle=C.deep;circ(x,y-120*s,34*s,C.deep);c.beginPath();c.roundRect(x-34*s,y-86*s,68*s,96*s,20*s);c.fill();
+  c.save();c.translate(x+20*s,y-80*s);c.rotate(-0.38);c.fillStyle=C.mustard;c.fillRect(0,-12*s,150*s,24*s);c.fillRect(140*s,-17*s,26*s,34*s);c.restore();
+  c.strokeStyle=C.deep;c.lineWidth=10*s;c.beginPath();c.moveTo(x-30*s,y+60*s);c.lineTo(x+40*s,y-100*s);c.lineTo(x+90*s,y+60*s);c.stroke()}
+function clock(x,y,rad,ang){circ(x,y,rad+14,C.mustard);circ(x,y,rad,C.ink);c.fillStyle=C.deep;for(let i=0;i<12;i++){const a=i/12*6.283;c.beginPath();c.arc(x+Math.cos(a)*rad*.82,y+Math.sin(a)*rad*.82,7,0,6.283);c.fill()}
+  c.strokeStyle=C.deep;c.lineCap="round";c.lineWidth=14;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(ang/12-1.57)*rad*.5,y+Math.sin(ang/12-1.57)*rad*.5);c.stroke();
+  c.strokeStyle=C.coral;c.lineWidth=9;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(ang-1.57)*rad*.75,y+Math.sin(ang-1.57)*rad*.75);c.stroke();circ(x,y,12,C.deep);
+  c.strokeStyle=C.teal;c.lineWidth=10;c.beginPath();c.arc(x,y,rad+50,-2.4,-0.8);c.stroke();c.fillStyle=C.teal;c.beginPath();const ax=x+Math.cos(-2.4)*(rad+50),ay=y+Math.sin(-2.4)*(rad+50);c.moveTo(ax-24,ay+4);c.lineTo(ax+14,ay-22);c.lineTo(ax+10,ay+24);c.fill()}
+function draw(t){
+  c.fillStyle=C.sky;c.fillRect(0,0,1080,1920);
+  c.fillStyle="#22345a";c.beginPath();c.arc(860,260,140,0,6.283);c.fill();
+  for(const s of stars){const k=0.75+0.25*Math.sin(t*2.2+s.p);sparkle(s.x,s.y,s.s*k,s.c)}
+  // cidade chapada embaixo (decoracao, fora da area segura)
+  for(const b of bld){c.fillStyle=C.city;c.fillRect(b.x,1920-b.h-260,b.w,b.h+260);c.fillStyle=C.mustard;b.win.forEach((on,i)=>{if(on){const wx=b.x+14+(i%3)*((b.w-28)/3),wy=1920-b.h-230+Math.floor(i/3)*52;c.fillRect(wx,wy,18,26)}})}
+  c.fillStyle=C.deep;c.fillRect(0,1700,1080,220);
+  if(t<S.porque){betel(CX,820,90,t,0.6);c.strokeStyle=C.ink;c.lineWidth=6;c.setLineDash([12,12]);c.beginPath();c.arc(CX,820,190+6*Math.sin(t*4),0,6.283);c.stroke();c.setLineDash([])}
+  else if(t<S.luz){betel(CX,820,70,t,0.4)}
+  else if(t<S.seculos){const k=t-S.luz, sy=640, ey=1010;betel(CX,sy,40,t,0.3);earth(CX,ey,62);dashed(CX,sy+60,CX,ey-74);
+    const L3=S.seculos-S.luz;const p=cl(k/(L3-0.3));pulse(CX,sy+60+(ey-74-sy-60)*p);}
+  else if(t<S.passado){const k=t-S.seculos;clock(CX,830,170,-k*14)}
+  else if(t<S.fim){const k=t-S.passado;betel(810,770,46,t,0.4);dashed(610,850,760,790);kid(380,1010,1.15);for(let i=0;i<3;i++){const p=((k*0.6+i/3)%1);pulse(760-(150*p),790+60*p)}}
+  else if(t<S.hoje){const k=t-S.fim, kb=t-S.boom;
+    if(kb<0){const g=1+0.5*eo(k/(S.boom-S.fim));betel(CX,800,130*g,t,1.5);}
+    else{const f=eo(kb/0.8);c.globalAlpha=Math.max(0,1-kb*3);c.fillStyle=C.ink;c.fillRect(0,0,1080,1920);c.globalAlpha=1;
+      burst(CX,800,120+520*f,12,C.coral,kb*0.4);burst(CX,800,90+380*f,10,C.mustard,-kb*0.5);burst(CX,800,60+220*f,8,C.ink,kb*0.7);}}
+  else if(t<S.cta){const k=t-S.hoje, sy=620, ey=1010;burst(CX,sy,70+6*Math.sin(t*6),10,C.coral,t*0.5);burst(CX,sy,45,8,C.mustard,-t*0.6);earth(CX,ey,62);dashed(CX,sy+80,CX,ey-74);
+    const p=0.12*cl(k/3.5);pulse(CX,sy+90+(ey-74-sy-90)*p);snail(CX+70,sy+150+(ey-74-sy-90)*p)}
+  else{betel(CX,960,60,t,0.5);sparkle(CX+130,880,26,C.mustard);sparkle(CX-140,1010,20,C.ink)}
+}
+const tl = gsap.timeline({paused:true});
+const st={t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>draw(st.t)},0);
+
+tl.fromTo("#hk1",{y:-24,opacity:.9},{y:0,opacity:1,duration:.35,ease:"power3.out"},0.0001);
+tl.fromTo(["#hk2","#hk3"],{scale:1.12,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)",stagger:.08},0.0001);
+tl.fromTo("#pq",{rotation:-6,scale:.5,opacity:0},{rotation:0,scale:1,opacity:1,duration:.35,ease:"back.out(2.5)"},3.90);
+tl.fromTo("#lz1",{x:-40,opacity:0},{x:0,opacity:1,duration:.35,ease:"power3.out"},5.24);
+tl.fromTo("#lz2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},7.87);
+tl.fromTo("#lz-n",{innerText:0},{innerText:500,duration:3.77,ease:"power2.out",snap:{innerText:10},modifiers:{innerText:v=>"+"+Math.round(v)}},8.07);
+tl.fromTo("#sc1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},12.29);
+tl.fromTo("#sc2",{scale:1.3,opacity:0},{scale:1,opacity:1,duration:.45,ease:"back.out(2)"},13.14);
+tl.fromTo("#ps1",{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"power3.out"},15.49);
+tl.fromTo("#ps2",{scale:0,opacity:0},{scale:1,opacity:1,duration:.3,ease:"back.out(3)"},15.94);
+tl.fromTo("#ps3",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},16.24);
+tl.fromTo("#fm1",{y:-30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},17.95);
+tl.to("#fm1",{opacity:0,duration:.2},20.01);
+tl.fromTo("#hj1",{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"power3.out"},21.34);
+tl.fromTo(["#hj2","#hj3"],{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"power3.out",stagger:.15},22.99);
+tl.fromTo("#ct1",{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"power3.out"},25.09);
+tl.fromTo(["#ct2","#ct3"],{scale:0,opacity:0},{scale:1,opacity:1,duration:.35,ease:"back.out(2.5)",stagger:.12},25.54);
+tl.fromTo("#ct4",{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"power3.out"},26.14);
+tl.to("#ct4",{y:12,duration:.4,ease:"sine.inOut",yoyo:true,repeat:3},26.54);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},1.22);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},2.11);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.13);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.95);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.19);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.92);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},6.89);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.62);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.01);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.55);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.14);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.73);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.35);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.29);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.16);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.97);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.49);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.29);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.96);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.90);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},18.86);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.44);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.76);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.21);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.34);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.29);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},22.61);
+tl.fromTo("#cap28 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.24);
+tl.fromTo("#cap29 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.06);
+tl.fromTo("#cap30 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},25.09);
+tl.fromTo("#cap31 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},25.89);
+tl.fromTo("#cap32 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},26.87);
+window.__timelines["main"] = tl;
+tl.seek(0); draw(0);
+})();
+</script>
+</body>
+</html>
