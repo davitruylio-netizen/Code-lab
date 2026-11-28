@@ -62,8 +62,13 @@
  {
   "criado": "2026-11-28",
   "estilo": "3D (three.js)",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-02T18:00:00-03:00",
+  "metricool": {
+   "id": 445753479,
+   "uuid": "-1087434348003179492",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-1087434348003179492"
+  },
   "tiktok_video_id": null,
   "metricas": null,
   "versao": "v04",
@@ -77,8 +82,13 @@
  {
   "criado": "2026-11-28",
   "estilo": "3D (three.js)",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-03T18:00:00-03:00",
+  "metricool": {
+   "id": 445754198,
+   "uuid": "-257387048555690493",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-257387048555690493"
+  },
   "tiktok_video_id": null,
   "metricas": null,
   "versao": "v05",
@@ -92,8 +102,13 @@
  {
   "criado": "2026-11-28",
   "estilo": "3D (three.js)",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-04T18:00:00-03:00",
+  "metricool": {
+   "id": 445754239,
+   "uuid": "-4940156641266613395",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-4940156641266613395"
+  },
   "tiktok_video_id": null,
   "metricas": null,
   "versao": "v06",
