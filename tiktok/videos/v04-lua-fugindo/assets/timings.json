@@ -1,0 +1,208 @@
+{
+ "duration": 26.17,
+ "lines": [
+  {
+   "text": "A Lua está fugindo da gente.",
+   "start": 0.25,
+   "end": 1.914,
+   "captions": [
+    {
+     "text": "A Lua está",
+     "start": 0.25,
+     "end": 0.866
+    },
+    {
+     "text": "fugindo da gente.",
+     "start": 0.866,
+     "end": 1.914
+    }
+   ]
+  },
+  {
+   "text": "Devagarinho. Mas está.",
+   "start": 2.364,
+   "end": 3.689,
+   "captions": [
+    {
+     "text": "Devagarinho.",
+     "start": 2.364,
+     "end": 3.121
+    },
+    {
+     "text": "Mas está.",
+     "start": 3.121,
+     "end": 3.689
+    }
+   ]
+  },
+  {
+   "text": "Todo ano, ela se afasta uns três vírgula oito centímetros da Terra.",
+   "start": 4.039,
+   "end": 7.836,
+   "captions": [
+    {
+     "text": "Todo ano,",
+     "start": 4.039,
+     "end": 4.66
+    },
+    {
+     "text": "ela se afasta",
+     "start": 4.66,
+     "end": 5.558
+    },
+    {
+     "text": "uns 3,8 cm",
+     "start": 5.558,
+     "end": 7.215
+    },
+    {
+     "text": "da Terra.",
+     "start": 7.215,
+     "end": 7.836
+    }
+   ]
+  },
+  {
+   "text": "Mais ou menos o quanto a sua unha cresce num ano.",
+   "start": 8.136,
+   "end": 10.688,
+   "captions": [
+    {
+     "text": "Mais ou menos",
+     "start": 8.136,
+     "end": 8.857
+    },
+    {
+     "text": "o quanto a",
+     "start": 8.857,
+     "end": 9.412
+    },
+    {
+     "text": "sua unha cresce",
+     "start": 9.412,
+     "end": 10.244
+    },
+    {
+     "text": "num ano.",
+     "start": 10.244,
+     "end": 10.688
+    }
+   ]
+  },
+  {
+   "text": "Quem empurra ela? As marés.",
+   "start": 11.088,
+   "end": 12.823,
+   "captions": [
+    {
+     "text": "Quem empurra ela?",
+     "start": 11.088,
+     "end": 12.222
+    },
+    {
+     "text": "As marés.",
+     "start": 12.222,
+     "end": 12.823
+    }
+   ]
+  },
+  {
+   "text": "E isso tem um efeito colateral.",
+   "start": 13.223,
+   "end": 15.134,
+   "captions": [
+    {
+     "text": "E isso tem",
+     "start": 13.223,
+     "end": 13.86
+    },
+    {
+     "text": "um efeito colateral.",
+     "start": 13.86,
+     "end": 15.134
+    }
+   ]
+  },
+  {
+   "text": "Daqui a centenas de milhões de anos, ela vai parecer pequena demais pra cobrir o Sol inteiro.",
+   "start": 15.434,
+   "end": 20.685,
+   "captions": [
+    {
+     "text": "Daqui a centenas",
+     "start": 15.434,
+     "end": 16.4
+    },
+    {
+     "text": "de milhões de",
+     "start": 16.4,
+     "end": 17.184
+    },
+    {
+     "text": "anos,",
+     "start": 17.184,
+     "end": 17.486
+    },
+    {
+     "text": "ela vai parecer",
+     "start": 17.486,
+     "end": 18.392
+    },
+    {
+     "text": "pequena demais pra",
+     "start": 18.392,
+     "end": 19.478
+    },
+    {
+     "text": "cobrir o Sol",
+     "start": 19.478,
+     "end": 20.202
+    },
+    {
+     "text": "inteiro.",
+     "start": 20.202,
+     "end": 20.685
+    }
+   ]
+  },
+  {
+   "text": "Acabou o eclipse solar total.",
+   "start": 20.985,
+   "end": 22.799,
+   "captions": [
+    {
+     "text": "Acabou o eclipse",
+     "start": 20.985,
+     "end": 22.022
+    },
+    {
+     "text": "solar total.",
+     "start": 22.022,
+     "end": 22.799
+    }
+   ]
+  },
+  {
+   "text": "Você já viu um eclipse? Comenta aí.",
+   "start": 23.249,
+   "end": 25.173,
+   "captions": [
+    {
+     "text": "Você já viu",
+     "start": 23.249,
+     "end": 23.89
+    },
+    {
+     "text": "um eclipse?",
+     "start": 23.89,
+     "end": 24.532
+    },
+    {
+     "text": "Comenta aí.",
+     "start": 24.532,
+     "end": 25.173
+    }
+   ]
+  }
+ ]
+}

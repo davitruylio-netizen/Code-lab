@@ -58,5 +58,50 @@
   },
   "tiktok_video_id": null,
   "metricas": null
+ },
+ {
+  "criado": "2026-11-28",
+  "estilo": "3D (three.js)",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null,
+  "versao": "v04",
+  "slug": "v04-lua-fugindo",
+  "tema": "A Lua se afasta 3,8 cm/ano (marés) e os eclipses totais vão acabar",
+  "gancho": "A Lua está fugindo da gente.",
+  "hipotese": "3D + tema do dia a dia (Lua) => retenção maior que temas distantes",
+  "duracao_s": 26.2,
+  "arquivo": "tiktok/publicados/v04-lua-fugindo.mp4"
+ },
+ {
+  "criado": "2026-11-28",
+  "estilo": "3D (three.js)",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null,
+  "versao": "v05",
+  "slug": "v05-saturno-banheira",
+  "tema": "Saturno é menos denso que a água (0,69) e boiaria; cabem ~760 Terras",
+  "gancho": "Saturno boiaria numa banheira.",
+  "hipotese": "3D + humor (banheira/patinho) => mais compartilhamentos",
+  "duracao_s": 24.3,
+  "arquivo": "tiktok/publicados/v05-saturno-banheira.mp4"
+ },
+ {
+  "criado": "2026-11-28",
+  "estilo": "3D (three.js)",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null,
+  "versao": "v06",
+  "slug": "v06-por-do-sol-marte",
+  "tema": "Em Marte o céu de dia é caramelo e o pôr do sol é azul (poeira fina)",
+  "gancho": "Em Marte, o pôr do sol é azul.",
+  "hipotese": "3D paisagem cinematográfica (cena bonita) => mais salvamentos/favoritos",
+  "duracao_s": 24.8,
+  "arquivo": "tiktok/publicados/v06-por-do-sol-marte.mp4"
  }
 ]

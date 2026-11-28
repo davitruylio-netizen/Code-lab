@@ -1,0 +1,11 @@
+{"voice":"pm_alex","speed":1.05,"lines":[
+ {"text":"A Lua está fugindo da gente.","pause":0.45},
+ {"text":"Devagarinho. Mas está.","pause":0.35},
+ {"text":"Todo ano, ela se afasta uns três vírgula oito centímetros da Terra.","legenda":"Todo ano, ela se afasta uns 3,8 cm da Terra.","pause":0.3},
+ {"text":"Mais ou menos o quanto a sua unha cresce num ano.","pause":0.4},
+ {"text":"Quem empurra ela? As marés.","pause":0.4},
+ {"text":"E isso tem um efeito colateral.","pause":0.3},
+ {"text":"Daqui a centenas de milhões de anos, ela vai parecer pequena demais pra cobrir o Sol inteiro.","pause":0.3},
+ {"text":"Acabou o eclipse solar total.","pause":0.45},
+ {"text":"Você já viu um eclipse? Comenta aí.","pause":0.2}
+]}

@@ -1,3 +1,8 @@
 tiktok/videos/*/assets/*.wav
 tiktok/videos/*/.hyperframes/
 tiktok/videos/*/node_modules/
+__pycache__/
+tiktok/publicados/.*hf-transaction*/
+tiktok/publicados/work-*/
+tiktok/videos/*/assets/three-*.min.js
+tiktok/videos/*/assets/base3d.js

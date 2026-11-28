@@ -1,0 +1,226 @@
+{
+ "duration": 24.82,
+ "lines": [
+  {
+   "text": "Em Marte, o pôr do sol é azul.",
+   "start": 0.25,
+   "end": 2.09,
+   "captions": [
+    {
+     "text": "Em Marte,",
+     "start": 0.25,
+     "end": 0.842
+    },
+    {
+     "text": "o pôr do",
+     "start": 0.842,
+     "end": 1.367
+    },
+    {
+     "text": "sol é azul.",
+     "start": 1.367,
+     "end": 2.09
+    }
+   ]
+  },
+  {
+   "text": "O contrário da Terra.",
+   "start": 2.54,
+   "end": 3.79,
+   "captions": [
+    {
+     "text": "O contrário da",
+     "start": 2.54,
+     "end": 3.415
+    },
+    {
+     "text": "Terra.",
+     "start": 3.415,
+     "end": 3.79
+    }
+   ]
+  },
+  {
+   "text": "Aqui, o céu de dia é azul, e o pôr do sol fica laranja.",
+   "start": 4.14,
+   "end": 7.294,
+   "captions": [
+    {
+     "text": "Aqui,",
+     "start": 4.14,
+     "end": 4.456
+    },
+    {
+     "text": "o céu de",
+     "start": 4.456,
+     "end": 4.96
+    },
+    {
+     "text": "dia é azul,",
+     "start": 4.96,
+     "end": 5.654
+    },
+    {
+     "text": "e o pôr",
+     "start": 5.654,
+     "end": 6.095
+    },
+    {
+     "text": "do sol fica",
+     "start": 6.095,
+     "end": 6.789
+    },
+    {
+     "text": "laranja.",
+     "start": 6.789,
+     "end": 7.294
+    }
+   ]
+  },
+  {
+   "text": "Lá, o céu de dia é cor de caramelo…",
+   "start": 7.644,
+   "end": 9.663,
+   "captions": [
+    {
+     "text": "Lá,",
+     "start": 7.644,
+     "end": 7.833
+    },
+    {
+     "text": "o céu de",
+     "start": 7.833,
+     "end": 8.338
+    },
+    {
+     "text": "dia é cor",
+     "start": 8.338,
+     "end": 8.906
+    },
+    {
+     "text": "de caramelo…",
+     "start": 8.906,
+     "end": 9.663
+    }
+   ]
+  },
+  {
+   "text": "e quando o Sol se põe, aparece um brilho azul em volta dele.",
+   "start": 9.913,
+   "end": 13.183,
+   "captions": [
+    {
+     "text": "e quando o",
+     "start": 9.913,
+     "end": 10.497
+    },
+    {
+     "text": "Sol se põe,",
+     "start": 10.497,
+     "end": 11.139
+    },
+    {
+     "text": "aparece um brilho",
+     "start": 11.139,
+     "end": 12.132
+    },
+    {
+     "text": "azul em volta",
+     "start": 12.132,
+     "end": 12.891
+    },
+    {
+     "text": "dele.",
+     "start": 12.891,
+     "end": 13.183
+    }
+   ]
+  },
+  {
+   "text": "A culpa é da poeira fininha de Marte, que espalha a luz de um jeito diferente.",
+   "start": 13.533,
+   "end": 17.709,
+   "captions": [
+    {
+     "text": "A culpa é",
+     "start": 13.533,
+     "end": 14.048
+    },
+    {
+     "text": "da poeira fininha",
+     "start": 14.048,
+     "end": 15.02
+    },
+    {
+     "text": "de Marte,",
+     "start": 15.02,
+     "end": 15.535
+    },
+    {
+     "text": "que espalha a",
+     "start": 15.535,
+     "end": 16.279
+    },
+    {
+     "text": "luz de um",
+     "start": 16.279,
+     "end": 16.794
+    },
+    {
+     "text": "jeito diferente.",
+     "start": 16.794,
+     "end": 17.709
+    }
+   ]
+  },
+  {
+   "text": "Os robôs que estão lá já fotografaram isso.",
+   "start": 18.059,
+   "end": 20.495,
+   "captions": [
+    {
+     "text": "Os robôs que",
+     "start": 18.059,
+     "end": 18.772
+    },
+    {
+     "text": "estão lá já",
+     "start": 18.772,
+     "end": 19.426
+    },
+    {
+     "text": "fotografaram isso.",
+     "start": 19.426,
+     "end": 20.495
+    }
+   ]
+  },
+  {
+   "text": "Você trocaria o nosso pôr do sol por esse? Comenta.",
+   "start": 20.945,
+   "end": 23.822,
+   "captions": [
+    {
+     "text": "Você trocaria o",
+     "start": 20.945,
+     "end": 21.844
+    },
+    {
+     "text": "nosso pôr do",
+     "start": 21.844,
+     "end": 22.563
+    },
+    {
+     "text": "sol por esse?",
+     "start": 22.563,
+     "end": 23.342
+    },
+    {
+     "text": "Comenta.",
+     "start": 23.342,
+     "end": 23.822
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<script src="assets/base3d.js"></script>
+<style>
+/* Modelo 3D generico: a cena 3D de cada video vem em __SCENE3D__ */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; --cool:#7fb4ff; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.85)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:92px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)} .hot{color:var(--hot)} .cool{color:var(--cool)}
+.num{font-size:116px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:50px;color:var(--ink)}
+.card{font-size:38px;font-weight:800;background:rgba(3,4,10,.72);padding:16px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5);text-shadow:none}
+.pill{margin-top:16px;font-size:58px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.low{position:absolute;left:0;width:768px;display:flex;justify-content:center}
+__EXTRACSS__
+__CAPCSS__
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="__DUR__" data-track-index="1"></canvas>
+__SCENES__
+__CAPS__
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="__DUR__" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="__DUR__" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = __S__, DUR = __DUR__;
+const {cl, ss, lerp} = B3;
+__SCENE3D__
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+__SCENEJS__
+__CAPJS__
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ def legendas(L, track=9):
     caps = [c for l in L for c in l["captions"]]; h = []; j = []
     for i, c in enumerate(caps):
         s = max(c["start"] - 0.05, 0.12); e = c["end"] + 0.08
-        if i + 1 < len(caps): e = min(e, caps[i+1]["start"] - 0.02)
+        if i + 1 < len(caps): e = min(e, max(caps[i+1]["start"] - 0.05, 0.12) - 0.01)  # nunca sobrepor a proxima
         h.append(f'<div id="cap{i}" class="clip cap" data-start="{s:.2f}" data-duration="{e-s:.2f}" data-track-index="{track}"><span class="capin">{html.escape(c["text"])}</span></div>')
         j.append(f'tl.fromTo("#cap{i} .capin",{{y:18,opacity:0,scale:.92}},{{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"}},{s:.2f});')
     return "\n".join(h), "\n".join(j)

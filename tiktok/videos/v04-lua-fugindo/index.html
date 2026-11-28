@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/three-0.158.0.min.js"></script>
+<script src="assets/base3d.js"></script>
+<style>
+/* Modelo 3D generico: a cena 3D de cada video vem em // v04: Terra + Lua se afastando, mare, eclipse total -> anular
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+B3.stars(scene, 21);
+const sunDir = new THREE.DirectionalLight(0xfff1dd, 2.6); sunDir.position.set(-10,3,6); scene.add(sunDir);
+scene.add(new THREE.AmbientLight(0x405070, .25));
+// Terra
+const earthG = new THREE.Group(); scene.add(earthG);
+const PE = toWorld(300, 930);
+const earth = B3.sphere(.62, B3.planetTex(31,[[18,55,130],[28,85,165],[70,135,75],[150,150,90],[120,105,80]],0,0,{blobs:true, ice:true}));
+earthG.add(earth); earthG.position.copy(PE);
+earthG.add(B3.glow("110,170,255", 1.9, .6));
+const bulge = new THREE.Mesh(new THREE.SphereGeometry(.64,64,32), new THREE.MeshStandardMaterial({color:0x4aa3ff, emissive:0x1d6fd6, emissiveIntensity:.8, transparent:true, opacity:.0, roughness:.3, depthWrite:false}));
+earthG.add(bulge);
+// Lua
+const moon = B3.sphere(.17, B3.planetTex(32,[[110,110,110],[150,150,150],[185,185,185]],5,6,{craters:60}));
+scene.add(moon);
+// regua entre Terra e Lua
+const rulerM = new THREE.MeshBasicMaterial({color:0xffc861});
+const ruler = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,8), rulerM); scene.add(ruler);
+const capA = new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.16,8), rulerM), capB = capA.clone(); scene.add(capA, capB);
+// eclipse
+const ecl = new THREE.Group(); scene.add(ecl); const P0 = toWorld(504, 930); ecl.position.copy(P0); const RS = .62;
+ecl.add(new THREE.Mesh(new THREE.SphereGeometry(RS,64,32), new THREE.MeshBasicMaterial({color:0xfff2d0})));
+const corona = B3.glow("255,190,110", 3.4, 1); ecl.add(corona);
+const disc = new THREE.Mesh(new THREE.SphereGeometry(1,64,32), new THREE.MeshBasicMaterial({color:0x020205})); scene.add(disc);
+function render(t){
+  const sc = t<S.cm?"wide":t<S.mares?"regua":t<S.efeito?"mares":"ecl";
+  earthG.visible = moon.visible = sc!=="ecl"; ecl.visible = disc.visible = sc==="ecl";
+  ruler.visible = capA.visible = capB.visible = sc==="regua";
+  let camPos = BASE.clone(), look = new THREE.Vector3(0,0,0);
+  earth.rotation.y = t*0.25;
+  // distancia Terra-Lua (exagerada): cresce devagar o video todo
+  const dist = 1.3 + 0.38*ss(t/S.efeito), ang = 0.78 - t*0.012;
+  const dir = new THREE.Vector3(Math.cos(ang), Math.sin(ang)*0.55, -Math.sin(ang)*0.35).normalize();
+  moon.position.copy(PE).addScaledVector(dir, dist); moon.rotation.y = t*0.1;
+  bulge.scale.set(1,1,1); bulge.material.opacity = 0;
+  if(sc==="regua"){
+    const a = PE.clone().addScaledVector(dir,.72), b = moon.position.clone().addScaledVector(dir,-.22);
+    const mid = a.clone().add(b).multiplyScalar(.5), len = a.distanceTo(b)*ss((t-S.cm)/0.8);
+    ruler.position.copy(mid); ruler.scale.set(1,Math.max(.001,len),1); ruler.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+    capA.position.copy(mid).addScaledVector(dir,-len/2); capB.position.copy(mid).addScaledVector(dir,len/2);
+    capA.quaternion.copy(ruler.quaternion); capA.rotateZ(Math.PI/2); capB.quaternion.copy(capA.quaternion);
+  }
+  if(sc==="mares"){ const k = ss((t-S.mares)/1.0);
+    bulge.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0), dir);
+    bulge.scale.set(1+0.22*k*(1+0.15*Math.sin(t*5)),1,1); bulge.material.opacity = .42*k;
+    camPos.lerp(PE.clone().add(new THREE.Vector3(-0.2,0.45,4.4)), k); look.lerp(PE.clone().add(new THREE.Vector3(0.45,0.6,0)), k); }
+  if(sc==="ecl"){ const k = ss((t-S.pequena)/(S.acabou-S.pequena+0.6));
+    // disco no eixo camera->Sol; tamanho aparente = cover * Sol (1.03 total -> 0.78 anular)
+    const f = .5, cover = lerp(1.04, .78, k);
+    disc.position.copy(BASE).lerp(P0, f); disc.scale.setScalar(RS*cover*f);
+    corona.material.opacity = lerp(1, .8, k); corona.scale.setScalar(lerp(2.8, 3.6, k)); }
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  renderer.render(scene, cam);
+}
+ */
+:root{ --ground:#03040a; --ink:#fbf6ea; --gold:#ffc861; --hot:#ff6a2b; --cool:#7fb4ff; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Montserrat";color:var(--ink)}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+.scene{position:absolute;left:120px;width:768px;top:300px;height:780px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;text-align:center;gap:4px;z-index:10;text-shadow:0 4px 24px rgba(0,0,0,.85)}
+.t-m{font-size:56px;font-weight:700}
+.t-l{font-size:66px;font-weight:800;line-height:1.08}
+.t-xl{font-size:92px;font-weight:900;line-height:1.0;letter-spacing:-1px}
+.gold{color:var(--gold)} .hot{color:var(--hot)} .cool{color:var(--cool)}
+.num{font-size:116px;font-weight:900;color:var(--gold);line-height:1}
+.num small{font-size:50px;color:var(--ink)}
+.card{font-size:38px;font-weight:800;background:rgba(3,4,10,.72);padding:16px 26px;border-radius:22px;border:2px solid rgba(255,200,97,.5);text-shadow:none}
+.pill{margin-top:16px;font-size:58px;font-weight:900;padding:14px 50px;border-radius:999px;background:var(--gold);color:#140a00;text-shadow:none}
+.low{position:absolute;left:0;width:768px;display:flex;justify-content:center}
+
+.cap{position:absolute;left:120px;width:660px;top:1100px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;z-index:50}
+.capin{display:inline-block;font-family:"Poppins";font-size:48px;font-weight:800;color:#fff;padding:6px 20px;border-radius:18px;background:rgba(5,6,15,.55);-webkit-text-stroke:2px #000;paint-order:stroke fill;max-width:660px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="26.17" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" width="1080" height="1920" data-start="0" data-duration="26.17" data-track-index="1"></canvas>
+<div id="sc-wide" class="clip scene" data-start="0.00" data-duration="3.94" data-track-index="2"><div class="t-m" id="a1">A Lua está</div><div class="t-xl gold" id="a2">FUGINDO</div><div class="t-m" id="a3">da gente</div></div>
+<div id="sc-cm" class="clip scene" data-start="3.94" data-duration="4.10" data-track-index="2"><div class="t-m" id="b1">todo ano, ela se afasta</div><div class="num" id="b2"><span id="b-n">0</span><small> cm</small></div></div>
+<div id="sc-unha" class="clip scene" data-start="8.04" data-duration="2.95" data-track-index="2"><div class="card" id="c1">≈ o quanto sua <span class="gold">unha</span><br>cresce em 1 ano</div></div>
+<div id="sc-mares" class="clip scene" data-start="10.99" data-duration="2.13" data-track-index="2"><div class="t-m" id="d1">quem empurra?</div><div class="t-xl cool" id="d2">as marés</div></div>
+<div id="sc-efeito" class="clip scene" data-start="13.12" data-duration="2.21" data-track-index="2"><div class="t-l" id="e1">efeito colateral…</div><div class="low" style="top:150px"><div class="card" id="e2">hoje: a Lua cobre o Sol todo</div></div></div>
+<div id="sc-pequena" class="clip scene" data-start="15.33" data-duration="5.55" data-track-index="2"><div class="t-m" id="f1">daqui a centenas de</div><div class="t-l gold" id="f2">milhões de anos</div><div class="low" style="top:200px"><div class="card" id="f3">a Lua fica pequena demais</div></div></div>
+<div id="sc-acabou" class="clip scene" data-start="20.89" data-duration="2.26" data-track-index="2"><div class="t-l" id="g1">FIM do eclipse</div><div class="t-xl hot" id="g2">total</div></div>
+<div id="sc-cta" class="clip scene" data-start="23.15" data-duration="3.02" data-track-index="2"><div class="t-l" id="h1">Você já viu</div><div class="t-l gold" id="h2">um eclipse?</div><div class="pill" id="h3">comenta ↓</div></div>
+<div id="cap0" class="clip cap" data-start="0.20" data-duration="0.61" data-track-index="9"><span class="capin">A Lua está</span></div>
+<div id="cap1" class="clip cap" data-start="0.82" data-duration="1.18" data-track-index="9"><span class="capin">fugindo da gente.</span></div>
+<div id="cap2" class="clip cap" data-start="2.31" data-duration="0.75" data-track-index="9"><span class="capin">Devagarinho.</span></div>
+<div id="cap3" class="clip cap" data-start="3.07" data-duration="0.70" data-track-index="9"><span class="capin">Mas está.</span></div>
+<div id="cap4" class="clip cap" data-start="3.99" data-duration="0.61" data-track-index="9"><span class="capin">Todo ano,</span></div>
+<div id="cap5" class="clip cap" data-start="4.61" data-duration="0.89" data-track-index="9"><span class="capin">ela se afasta</span></div>
+<div id="cap6" class="clip cap" data-start="5.51" data-duration="1.65" data-track-index="9"><span class="capin">uns 3,8 cm</span></div>
+<div id="cap7" class="clip cap" data-start="7.17" data-duration="0.75" data-track-index="9"><span class="capin">da Terra.</span></div>
+<div id="cap8" class="clip cap" data-start="8.09" data-duration="0.71" data-track-index="9"><span class="capin">Mais ou menos</span></div>
+<div id="cap9" class="clip cap" data-start="8.81" data-duration="0.55" data-track-index="9"><span class="capin">o quanto a</span></div>
+<div id="cap10" class="clip cap" data-start="9.36" data-duration="0.82" data-track-index="9"><span class="capin">sua unha cresce</span></div>
+<div id="cap11" class="clip cap" data-start="10.19" data-duration="0.57" data-track-index="9"><span class="capin">num ano.</span></div>
+<div id="cap12" class="clip cap" data-start="11.04" data-duration="1.12" data-track-index="9"><span class="capin">Quem empurra ela?</span></div>
+<div id="cap13" class="clip cap" data-start="12.17" data-duration="0.73" data-track-index="9"><span class="capin">As marés.</span></div>
+<div id="cap14" class="clip cap" data-start="13.17" data-duration="0.63" data-track-index="9"><span class="capin">E isso tem</span></div>
+<div id="cap15" class="clip cap" data-start="13.81" data-duration="1.40" data-track-index="9"><span class="capin">um efeito colateral.</span></div>
+<div id="cap16" class="clip cap" data-start="15.38" data-duration="0.96" data-track-index="9"><span class="capin">Daqui a centenas</span></div>
+<div id="cap17" class="clip cap" data-start="16.35" data-duration="0.77" data-track-index="9"><span class="capin">de milhões de</span></div>
+<div id="cap18" class="clip cap" data-start="17.13" data-duration="0.29" data-track-index="9"><span class="capin">anos,</span></div>
+<div id="cap19" class="clip cap" data-start="17.44" data-duration="0.90" data-track-index="9"><span class="capin">ela vai parecer</span></div>
+<div id="cap20" class="clip cap" data-start="18.34" data-duration="1.08" data-track-index="9"><span class="capin">pequena demais pra</span></div>
+<div id="cap21" class="clip cap" data-start="19.43" data-duration="0.71" data-track-index="9"><span class="capin">cobrir o Sol</span></div>
+<div id="cap22" class="clip cap" data-start="20.15" data-duration="0.61" data-track-index="9"><span class="capin">inteiro.</span></div>
+<div id="cap23" class="clip cap" data-start="20.93" data-duration="1.03" data-track-index="9"><span class="capin">Acabou o eclipse</span></div>
+<div id="cap24" class="clip cap" data-start="21.97" data-duration="0.91" data-track-index="9"><span class="capin">solar total.</span></div>
+<div id="cap25" class="clip cap" data-start="23.20" data-duration="0.63" data-track-index="9"><span class="capin">Você já viu</span></div>
+<div id="cap26" class="clip cap" data-start="23.84" data-duration="0.63" data-track-index="9"><span class="capin">um eclipse?</span></div>
+<div id="cap27" class="clip cap" data-start="24.48" data-duration="0.77" data-track-index="9"><span class="capin">Comenta aí.</span></div>
+<audio id="voz" class="clip" src="assets/narracao.wav" data-start="0" data-duration="26.17" data-track-index="10" data-volume="1"></audio>
+<audio id="trilha" class="clip" src="assets/trilha.wav" data-start="0" data-duration="26.17" data-track-index="11" data-volume="0.16" data-fade-out="1.5"></audio>
+</div>
+<script>
+(function(){
+const S = {"wide": 0, "cm": 3.939, "unha": 8.036, "mares": 10.988, "efeito": 13.123, "pequena": 15.334, "acabou": 20.885, "cta": 23.149, "regua": 3.939}, DUR = 26.17;
+const {cl, ss, lerp} = B3;
+// v04: Terra + Lua se afastando, mare, eclipse total -> anular
+const {renderer, scene, cam, BASE, toWorld} = B3.setup("gl");
+B3.stars(scene, 21);
+const sunDir = new THREE.DirectionalLight(0xfff1dd, 2.6); sunDir.position.set(-10,3,6); scene.add(sunDir);
+scene.add(new THREE.AmbientLight(0x405070, .25));
+// Terra
+const earthG = new THREE.Group(); scene.add(earthG);
+const PE = toWorld(300, 930);
+const earth = B3.sphere(.62, B3.planetTex(31,[[18,55,130],[28,85,165],[70,135,75],[150,150,90],[120,105,80]],0,0,{blobs:true, ice:true}));
+earthG.add(earth); earthG.position.copy(PE);
+earthG.add(B3.glow("110,170,255", 1.9, .6));
+const bulge = new THREE.Mesh(new THREE.SphereGeometry(.64,64,32), new THREE.MeshStandardMaterial({color:0x4aa3ff, emissive:0x1d6fd6, emissiveIntensity:.8, transparent:true, opacity:.0, roughness:.3, depthWrite:false}));
+earthG.add(bulge);
+// Lua
+const moon = B3.sphere(.17, B3.planetTex(32,[[110,110,110],[150,150,150],[185,185,185]],5,6,{craters:60}));
+scene.add(moon);
+// regua entre Terra e Lua
+const rulerM = new THREE.MeshBasicMaterial({color:0xffc861});
+const ruler = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,8), rulerM); scene.add(ruler);
+const capA = new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.16,8), rulerM), capB = capA.clone(); scene.add(capA, capB);
+// eclipse
+const ecl = new THREE.Group(); scene.add(ecl); const P0 = toWorld(504, 930); ecl.position.copy(P0); const RS = .62;
+ecl.add(new THREE.Mesh(new THREE.SphereGeometry(RS,64,32), new THREE.MeshBasicMaterial({color:0xfff2d0})));
+const corona = B3.glow("255,190,110", 3.4, 1); ecl.add(corona);
+const disc = new THREE.Mesh(new THREE.SphereGeometry(1,64,32), new THREE.MeshBasicMaterial({color:0x020205})); scene.add(disc);
+function render(t){
+  const sc = t<S.cm?"wide":t<S.mares?"regua":t<S.efeito?"mares":"ecl";
+  earthG.visible = moon.visible = sc!=="ecl"; ecl.visible = disc.visible = sc==="ecl";
+  ruler.visible = capA.visible = capB.visible = sc==="regua";
+  let camPos = BASE.clone(), look = new THREE.Vector3(0,0,0);
+  earth.rotation.y = t*0.25;
+  // distancia Terra-Lua (exagerada): cresce devagar o video todo
+  const dist = 1.3 + 0.38*ss(t/S.efeito), ang = 0.78 - t*0.012;
+  const dir = new THREE.Vector3(Math.cos(ang), Math.sin(ang)*0.55, -Math.sin(ang)*0.35).normalize();
+  moon.position.copy(PE).addScaledVector(dir, dist); moon.rotation.y = t*0.1;
+  bulge.scale.set(1,1,1); bulge.material.opacity = 0;
+  if(sc==="regua"){
+    const a = PE.clone().addScaledVector(dir,.72), b = moon.position.clone().addScaledVector(dir,-.22);
+    const mid = a.clone().add(b).multiplyScalar(.5), len = a.distanceTo(b)*ss((t-S.cm)/0.8);
+    ruler.position.copy(mid); ruler.scale.set(1,Math.max(.001,len),1); ruler.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+    capA.position.copy(mid).addScaledVector(dir,-len/2); capB.position.copy(mid).addScaledVector(dir,len/2);
+    capA.quaternion.copy(ruler.quaternion); capA.rotateZ(Math.PI/2); capB.quaternion.copy(capA.quaternion);
+  }
+  if(sc==="mares"){ const k = ss((t-S.mares)/1.0);
+    bulge.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0), dir);
+    bulge.scale.set(1+0.22*k*(1+0.15*Math.sin(t*5)),1,1); bulge.material.opacity = .42*k;
+    camPos.lerp(PE.clone().add(new THREE.Vector3(-0.2,0.45,4.4)), k); look.lerp(PE.clone().add(new THREE.Vector3(0.45,0.6,0)), k); }
+  if(sc==="ecl"){ const k = ss((t-S.pequena)/(S.acabou-S.pequena+0.6));
+    // disco no eixo camera->Sol; tamanho aparente = cover * Sol (1.03 total -> 0.78 anular)
+    const f = .5, cover = lerp(1.04, .78, k);
+    disc.position.copy(BASE).lerp(P0, f); disc.scale.setScalar(RS*cover*f);
+    corona.material.opacity = lerp(1, .8, k); corona.scale.setScalar(lerp(2.8, 3.6, k)); }
+  cam.position.copy(camPos); cam.lookAt(look); cam.updateMatrixWorld();
+  renderer.render(scene, cam);
+}
+
+const tl = gsap.timeline({paused:true});
+const st = {t:0};
+tl.to(st,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>render(st.t)},0);
+tl.fromTo("#a1",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#a2",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#a3",{scale:1.1,opacity:.95},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},0.0001);
+tl.fromTo("#b1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},3.99);
+tl.fromTo("#b2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},4.34);
+tl.fromTo({n:0},{n:0},{n:3.8,duration:2.20,ease:"power2.out",onUpdate:function(){document.querySelector("#b-n").textContent=this.targets()[0].n.toFixed(1).replace(".",",")}},4.44);
+tl.fromTo("#c1",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},8.14);
+tl.fromTo("#d1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},11.04);
+tl.fromTo("#d2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},12.22);
+tl.fromTo("#e1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},13.17);
+tl.fromTo("#e2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},13.72);
+tl.fromTo("#f1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},15.38);
+tl.fromTo("#f2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},15.63);
+tl.fromTo("#f3",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},18.39);
+tl.fromTo("#g1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},20.94);
+tl.fromTo("#g2",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},21.29);
+tl.fromTo("#h1",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},23.20);
+tl.fromTo("#h2",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power3.out"},23.40);
+tl.fromTo("#h3",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},24.05);
+
+tl.fromTo("#cap0 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.20);
+tl.fromTo("#cap1 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},0.82);
+tl.fromTo("#cap2 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},2.31);
+tl.fromTo("#cap3 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.07);
+tl.fromTo("#cap4 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},3.99);
+tl.fromTo("#cap5 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},4.61);
+tl.fromTo("#cap6 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},5.51);
+tl.fromTo("#cap7 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},7.17);
+tl.fromTo("#cap8 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.09);
+tl.fromTo("#cap9 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},8.81);
+tl.fromTo("#cap10 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},9.36);
+tl.fromTo("#cap11 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},10.19);
+tl.fromTo("#cap12 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},11.04);
+tl.fromTo("#cap13 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},12.17);
+tl.fromTo("#cap14 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.17);
+tl.fromTo("#cap15 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},13.81);
+tl.fromTo("#cap16 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},15.38);
+tl.fromTo("#cap17 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},16.35);
+tl.fromTo("#cap18 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.13);
+tl.fromTo("#cap19 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},17.44);
+tl.fromTo("#cap20 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},18.34);
+tl.fromTo("#cap21 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},19.43);
+tl.fromTo("#cap22 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.15);
+tl.fromTo("#cap23 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},20.93);
+tl.fromTo("#cap24 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},21.97);
+tl.fromTo("#cap25 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.20);
+tl.fromTo("#cap26 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},23.84);
+tl.fromTo("#cap27 .capin",{y:18,opacity:0,scale:.92},{y:0,opacity:1,scale:1,duration:.16,ease:"back.out(2)"},24.48);
+window.__timelines["main"] = tl;
+tl.seek(0); render(0);
+})();
+</script>
+</body>
+</html>

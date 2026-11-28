@@ -28,7 +28,7 @@ Este é o roteiro de trabalho que a tarefa diária agendada segue. Cada execuç�
 7. **Estilo**: alternar e comparar os 3 estilos (veja `historico.json`, campo `estilo`):
    - **2D brilho**: `tools/template_v01.html` + `videos/v01-*/build.py` (canvas, glow, partículas)
    - **2D chapado**: `tools/template_v02_2d.html` + `videos/v02-*/build.py` (ilustração flat, cores sólidas)
-   - **3D**: `tools/template_v03_3d.html` + `videos/v03-*/build.py` (three.js local em `tools/lib/` — o CDN do three é bloqueado; o build copia o arquivo para `assets/`)
+   - **3D (preferir este caminho)**: `tools/montar3d.py` + `tools/template_3d.html` + `tools/base3d.js` (helpers: `B3.setup`, `planetTex`, `glow`, `stars`, `toWorld`, `noise`). Cada vídeo tem só `build.py` (cenas HTML + animações de texto) e `cena3d.js` (função `render(t)`). Exemplos: v04 (Terra/Lua/eclipse), v05 (Saturno/banheira), v06 (paisagem com céu em shader). three.js fica local em `tools/lib/`, porque o CDN dele é bloqueado; o montador copia o arquivo para `assets/`. O v03 usa um modelo 3D antigo e independente.
    - Legendas sempre via `tools/legendas.py`. No roteiro, use `"legenda"` com algarismos quando a fala tiver números por extenso.
 8. **Vídeo**: carregar a skill `/hyperframes`. Partir do template e do `build.py` do estilo escolhido, mas **criar visuais próprios para o tema** (sementes fixas, cenas por frase; recursos externos ficam em `assets/`, porque CDNs além do gsap podem estar bloqueados). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
    - `$HF check --json` → zero erros
