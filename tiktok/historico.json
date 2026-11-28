@@ -158,5 +158,20 @@
   "hipotese": "Segunda historinha confirma (ou não) o resultado da v07; contraste milhares de anos x 8 min como virada",
   "duracao_s": 36.2,
   "arquivo": "tiktok/publicados/v08-viagem-da-lumi.mp4"
+ },
+ {
+  "versao": "v09",
+  "slug": "v09-terra-com-aneis",
+  "estilo": "3D cinema (HDR + bloom + ACES)",
+  "criado": "2026-11-28",
+  "tema": "E se a Terra tivesse anéis? Vista do espaço e do chão (dia, pôr do sol, noite com sombra da Terra); possível anel há ~466 mi de anos",
+  "gancho": "E se a Terra tivesse anéis, igual Saturno?",
+  "hipotese": "Qualidade visual cinematográfica + série 'E se…?' => maior alcance/compartilhamentos do canal",
+  "duracao_s": 29.6,
+  "arquivo": "tiktok/publicados/v09-terra-com-aneis.mp4",
+  "agendado_para": null,
+  "metricool": null,
+  "tiktok_video_id": null,
+  "metricas": null
  }
 ]
