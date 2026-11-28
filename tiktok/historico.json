@@ -169,8 +169,13 @@
   "hipotese": "Qualidade visual cinematográfica + série 'E se…?' => maior alcance/compartilhamentos do canal",
   "duracao_s": 29.6,
   "arquivo": "tiktok/publicados/v09-terra-com-aneis.mp4",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-07T18:00:00-03:00",
+  "metricool": {
+   "id": 445808385,
+   "uuid": "7591582546129210467",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=7591582546129210467"
+  },
   "tiktok_video_id": null,
   "metricas": null
  }
