@@ -503,29 +503,49 @@ function buildHero(base, clips){
     vest.bind(mesh.skeleton,mesh.bindMatrix); vest.castShadow=true; vest.frustumCulled=false; mesh.parent.add(vest); }
   const bones=mesh.skeleton.bones, B=n=>bones.find(b=>b.name===n);
   const headB=B("head"), hp=info.head; const fwd=new THREE.Vector3(0,0,1);
-  // cabelo cheio e baguncado: touca + mais de 200 mechas curtas
-  { const r=rng(77), hc=[0x1c120b,0x24170d,0x150d07], hairMs=hc.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+  // cabelo realista: base com textura de fios + mechas em "hair cards" (planos curvos com fios recortados por alfa)
+  { const r=rng(77);
+    const strandTex=canvasTex(256,512,(g,w,h)=>{ g.clearRect(0,0,w,h); const rr=rng(5);
+      for(let i=0;i<520;i++){ const x0=w*(.08+.84*rr()), len=h*(.55+.45*rr()), sway=(rr()-.5)*w*.18, lw=.8+rr()*1.6, l=22+rr()*38;
+        g.strokeStyle=`rgba(${l+18|0},${l|0},${l*.65|0},${.55+rr()*.45})`; g.lineWidth=lw; g.beginPath(); g.moveTo(x0,h); g.quadraticCurveTo(x0+sway*.5,h-len*.5,x0+sway,h-len); g.stroke(); } });
+    strandTex.wrapS=strandTex.wrapT=THREE.ClampToEdgeWrapping;
+    const scalpTex=canvasTex(512,256,(g,w,h)=>{ g.fillStyle="#1d130c"; g.fillRect(0,0,w,h); const rr=rng(6);
+      for(let i=0;i<2600;i++){ const x=rr()*w, y=rr()*h, l=6+rr()*18, a=(rr()-.5)*.6+Math.PI/2, c=30+rr()*34; g.strokeStyle=`rgba(${c+14|0},${c|0},${c*.6|0},.8)`; g.lineWidth=.8+rr();
+        g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l); g.stroke(); } });
     const C0=hp.clone().add(new THREE.Vector3(0,.05,-.008));
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(.104,28,18,0,Math.PI*2,0,1.72),hairMs[0]); cap.scale.set(1.06,.86,1.1); cap.castShadow=true;
+    const capG=new THREE.SphereGeometry(.104,40,24,0,Math.PI*2,0,1.7); { const p=capG.attributes.position, nz=makeNoise(91); for(let i=0;i<p.count;i++){ const v=new THREE.Vector3().fromBufferAttribute(p,i), d=v.clone().normalize(); const k=1+.07*nz(d.x*4+3,d.z*4+d.y*3)+.03*nz(d.x*11,d.z*11); p.setXYZ(i,v.x*k,v.y*k,v.z*k); } capG.computeVertexNormals(); }
+    const cap=new THREE.Mesh(capG,new THREE.MeshStandardMaterial({map:scalpTex,roughness:.72,color:0xffffff})); cap.scale.set(1.06,.86,1.1); cap.castShadow=true;
     placeOn(headB,cap,C0,new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42,0,0)));
-    const cone=new THREE.ConeGeometry(.018,.052,5); cone.translate(0,.02,0);
-    for(let i=0,t=0;i<230&&t<2000;t++){ const th=r()*Math.PI*2, ph=Math.acos(1-r()*1.35); const dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
-      if((dir.z>.5&&dir.y<.62)||(dir.z<-.35&&dir.y<.45)) continue;
-      const p=C0.clone().add(new THREE.Vector3(dir.x*.104,dir.y*.086,dir.z*.11));
-      const out=dir.clone().add(new THREE.Vector3((r()-.5)*.7,.15+r()*.35,(r()-.5)*.5-.08)).normalize();
-      const m=new THREE.Mesh(cone,hairMs[i%3]); const s=.6+r()*.6; m.scale.set(s,s*(.6+r()*.7),s); m.castShadow=i%4===0;
-      placeOn(headB,m,p,new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),out)); i++; } }
+    const cardM=new THREE.MeshStandardMaterial({map:strandTex,alphaTest:.35,side:THREE.DoubleSide,roughness:.65,color:0xffffff});
+    const cardG=new THREE.PlaneGeometry(.05,.085,3,5); { const p=cardG.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i)+.0425, x=p.getX(i); p.setXYZ(i,x,y,Math.pow(y/.085,2)*-.012+Math.abs(x)*-.12); } cardG.computeVertexNormals(); }
+    for(let i=0,t=0;i<240&&t<4000;t++){ const th=r()*Math.PI*2, ph=Math.acos(1-r()*1.3); const dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+      if(dir.z>.55&&dir.y<.6) continue;
+      const base=C0.clone().add(new THREE.Vector3(dir.x*.1,dir.y*.083,dir.z*.106));
+      // fluxo tangente ao couro cabeludo: deita para tras/baixo, com volume extra no topo (baguncado)
+      const guess=new THREE.Vector3((r()-.5)*.6,-.35+(r()-.5)*.4,-1).normalize();
+      const nrm=dir.clone(), tan=guess.clone().sub(nrm.clone().multiplyScalar(guess.dot(nrm))).normalize();
+      const lift=.18+.5*Math.max(0,dir.y-.7)+r()*.12; const yAx=tan.clone().multiplyScalar(1-lift).add(nrm.clone().multiplyScalar(lift)).normalize();
+      const zAx=nrm.clone().sub(yAx.clone().multiplyScalar(nrm.dot(yAx))).normalize(), xAx=new THREE.Vector3().crossVectors(yAx,zAx);
+      const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAx,yAx,zAx));
+      const m=new THREE.Mesh(cardG,cardM); const s=.85+r()*.5; m.scale.set(s*1.2,s*(.8+r()*.5),s); m.castShadow=i%3===0; placeOn(headB,m,base,q); i++; } }
   { const beardM=new THREE.MeshStandardMaterial({color:0x2e1c10,roughness:.95}), skinM=new THREE.MeshStandardMaterial({color:0xc97a52,roughness:.55});
     const beard=new THREE.Mesh(new THREE.SphereGeometry(.074,28,14,-.25,Math.PI+.5,Math.PI*.58,Math.PI*.34),beardM); beard.scale.set(1.0,1.05,1.02);
     placeOn(headB,beard,hp.clone().add(new THREE.Vector3(0,.022,.018)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-Math.PI/2,0)));
     const must=new THREE.Mesh(new THREE.CapsuleGeometry(.008,.04,4,8),beardM); placeOn(headB,must,hp.clone().add(new THREE.Vector3(0,-.002,.094)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI/2)));
     for(const sx of [-1,1]){ const sb=new THREE.Mesh(new THREE.BoxGeometry(.014,.05,.03),beardM); placeOn(headB,sb,hp.clone().add(new THREE.Vector3(sx*.083,.035,.02))); }
     const nose=new THREE.Mesh(new THREE.ConeGeometry(.013,.034,10),skinM); placeOn(headB,nose,hp.clone().add(new THREE.Vector3(0,.018,.1)),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2.4,0,0))); }
-  // olhos, sobrancelhas e barba por cima
-  { const white=new THREE.MeshStandardMaterial({color:0xe8e2da,roughness:.3}), iris=new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:.2}), brow=new THREE.MeshStandardMaterial({color:0x140c06,roughness:.9});
-    for(const sx of [-1,1]){ const e=new THREE.Mesh(new THREE.SphereGeometry(.0135,14,10),white); placeOn(headB,e,hp.clone().add(new THREE.Vector3(sx*.033,.032,.085)));
-      const ir=new THREE.Mesh(new THREE.SphereGeometry(.0075,10,8),iris); placeOn(headB,ir,hp.clone().add(new THREE.Vector3(sx*.033,.032,.097)));
-      const b=new THREE.Mesh(new THREE.BoxGeometry(.034,.008,.012),brow); placeOn(headB,b,hp.clone().add(new THREE.Vector3(sx*.034,.052,.09)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,sx*-.12))); } }
+  // olhos realistas: globo encaixado, iris com textura (pupila, raios, brilho), palpebra superior de pele, sobrancelha grossa
+  { const irisTex=canvasTex(128,128,(g,w,h)=>{ const c=w/2; const gr=g.createRadialGradient(c,c,6,c,c,c); gr.addColorStop(0,"#120a05"); gr.addColorStop(.28,"#120a05"); gr.addColorStop(.32,"#5a3416"); gr.addColorStop(.75,"#3b2210"); gr.addColorStop(.95,"#1a0f07"); gr.addColorStop(1,"rgba(26,15,7,0)");
+      g.fillStyle=gr; g.beginPath(); g.arc(c,c,c,0,7); g.fill(); const rr=rng(8); g.strokeStyle="rgba(150,100,50,.35)"; for(let i=0;i<90;i++){ const a=rr()*6.283; g.lineWidth=.6+rr(); g.beginPath(); g.moveTo(c+Math.cos(a)*20,c+Math.sin(a)*20); g.lineTo(c+Math.cos(a)*(44+rr()*14),c+Math.sin(a)*(44+rr()*14)); g.stroke(); }
+      g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.arc(c+14,c-15,7,0,7); g.fill(); });
+    const sclera=new THREE.MeshPhysicalMaterial({color:0xe9e1d6,roughness:.18,clearcoat:1,clearcoatRoughness:.05}), irisM=new THREE.MeshStandardMaterial({map:irisTex,transparent:true,roughness:.2,depthWrite:false});
+    const lidM=new THREE.MeshStandardMaterial({color:0xb86f48,roughness:.6}), browM=new THREE.MeshStandardMaterial({color:0x1a100a,roughness:.95});
+    for(const sx of [-1,1]){ const c=hp.clone().add(new THREE.Vector3(sx*.032,.03,.078));
+      const ball=new THREE.Mesh(new THREE.SphereGeometry(.0118,20,14),sclera); ball.scale.set(1,.82,1); placeOn(headB,ball,c);
+      const ir=new THREE.Mesh(new THREE.CircleGeometry(.0062,24),irisM); placeOn(headB,ir,c.clone().add(new THREE.Vector3(0,-.0005,.0113)));
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(.0127,20,10,0,Math.PI*2,0,Math.PI*.3),lidM); lid.scale.set(1.05,.95,1.02); placeOn(headB,lid,c.clone().add(new THREE.Vector3(0,.0008,0)),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.12,0,0)));
+      const low=new THREE.Mesh(new THREE.TorusGeometry(.0106,.0016,6,16,Math.PI),lidM); placeOn(headB,low,c.clone().add(new THREE.Vector3(0,-.001,.002)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI)));
+      const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.0042,.026,4,8),browM); placeOn(headB,brow,c.clone().add(new THREE.Vector3(sx*.002,.019,.006)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sx*.15,Math.PI/2+sx*.14))); } }
   // capuz atras do pescoco e fivela do cinto
   { const hoodM=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.95}); const hood=new THREE.Mesh(new THREE.TorusGeometry(.085,.032,10,24,Math.PI*1.25),hoodM);
     placeOn(B("spine_03"),hood,info.neck.clone().add(new THREE.Vector3(0,-.035,-.035)),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2+.35,0,Math.PI*1.12))); hood.castShadow=true;
@@ -562,7 +582,9 @@ function heroUpdate(dt,speed,onGround,running){
   const base=(1-HERO.airW)*(1-oneW);
   A["idle-a"].setEffectiveWeight(base*w.idle*(idleN==="idle-a"?1:0)); A["idle-hurt"].setEffectiveWeight(base*w.idle*(idleN==="idle-hurt"?1:0));
   loco.forEach(n=>A[n].setEffectiveWeight(base*w[n])); A["jump-air"].setEffectiveWeight(HERO.airW*(1-oneW));
-  if(air&&!HERO.air){ } if(!air&&HERO.air&&!HERO.oneShot&&speed<GAIT.jog.v) heroPlay("jump-land",0,.08); HERO.air=air;
+  if(air) HERO.airT=(HERO.airT||0)+dt;
+  if(!air&&HERO.air){ if((HERO.airT||0)>.35&&!/death|victory/.test(HERO.oneShot||"")){ const d=A["jump-land"].getClip().duration; heroPlay("jump-land",d,.05); pp.vel.x=pp.vel.z=0; HERO.stun=d; } HERO.airT=0; }
+  HERO.air=air; HERO.stun=Math.max(0,(HERO.stun||0)-dt);
   HERO.mixer.update(dt);
 }
 const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
