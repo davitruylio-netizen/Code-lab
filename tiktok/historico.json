@@ -122,8 +122,13 @@
  {
   "criado": "2026-11-28",
   "estilo": "3D historinha (personagem)",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-05T18:00:00-03:00",
+  "metricool": {
+   "id": 445779618,
+   "uuid": "-3041009641252696187",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-3041009641252696187"
+  },
   "tiktok_video_id": null,
   "metricas": null,
   "versao": "v07",
@@ -137,8 +142,13 @@
  {
   "criado": "2026-11-28",
   "estilo": "3D historinha (personagem)",
-  "agendado_para": null,
-  "metricool": null,
+  "agendado_para": "2026-12-06T18:00:00-03:00",
+  "metricool": {
+   "id": 445780170,
+   "uuid": "-6255720964703498941",
+   "draft": true,
+   "planner": "https://app.metricool.com/planner/calendar?blogId=8296266&openWithPostUuid=-6255720964703498941"
+  },
   "tiktok_video_id": null,
   "metricas": null,
   "versao": "v08",
