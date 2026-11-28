@@ -1,0 +1,41 @@
+# Automação diária — @davitruylio "contos das estrelas"
+
+Este é o roteiro de trabalho que a tarefa diária agendada segue. Cada execução começa num container novo.
+
+## Canal
+- TikTok **@davitruylio** ("contos das estrelas"): historinhas curtas sobre o cosmos para todas as idades.
+- Metricool: brand `8296266` (blogId), fuso `America/Sao_Paulo`.
+- Windsor.ai: conector `tiktok_organic` (o teste gratuito só lê os últimos 30 dias).
+- Formato: vertical 1080×1920, de **20 a 35 s**, voz Kokoro `pm_alex` (pt-BR, speed 1.05), legendas de até 3 palavras, trilha ambiente baixa.
+
+## Passo a passo
+1. **Preparar o container**
+   ```bash
+   git clone https://github.com/davitruylio-netizen/Code-lab code-lab && cd code-lab
+   git checkout ccr-0a082c34-u0g2z0   # branch do projeto (é aqui que se faz o push)
+   bash tiktok/tools/setup.sh          # Kokoro + skills HyperFrames
+   HF="node $HOME/.claude/skills/hyperframes/scripts/plugin-cli.mjs"
+   ```
+2. **Medir**: ler no Windsor (`tiktok_organic`, últimos 30 dias) os campos `video_id, video_create_datetime, video_caption, video_duration, video_views_count, video_likes, video_comments, video_shares, video_favorites, video_new_followers, video_average_time_watched, video_full_watched_rate`. Ligar cada vídeo ao `historico.json` pela legenda ou pela data e gravar as métricas lá.
+3. **Aprender**: comparar os vídeos (retenção = tempo médio ÷ duração, curtidas/views, comentários, seguidores novos). Escrever em `aprendizados.md` **uma entrada datada**: o que funcionou, o que piorou e **uma hipótese para testar hoje**. Mudar uma variável por vez (gancho, tema, duração, estilo visual, CTA).
+4. **Escolher o tema**: usar `ideias.md` e os aprendizados. Não repetir um tema do `historico.json`. Pedidos que aparecerem nos comentários têm prioridade.
+5. **Roteiro**: criar `tiktok/videos/vNN-slug/roteiro.json` (veja o da v01). Regras:
+   - A **frase 1 é o gancho** e precisa surpreender sozinha, sem introdução.
+   - Frases curtas, 7 a 10 frases, de 20 a 35 s no total.
+   - A última frase é uma **pergunta para comentar**.
+   - Os fatos precisam estar corretos (é um canal educativo); na dúvida, não afirme.
+6. **Voz**: `cd tiktok/videos/vNN-slug && python3 ../../tools/narrar.py roteiro.json assets`
+7. **Vídeo**: carregar a skill `/hyperframes`. Partir de `tools/template_v01.html` e do `build.py` da v01, mas **criar visuais próprios para o tema** (canvas com sementes fixas, cenas por frase). O quadro 0 já mostra o gancho. Texto dentro da área segura (x 120–888, e até 780 abaixo de y 840; legenda em y 1100–1230). Depois:
+   - `$HF check --json` → zero erros
+   - `$HF snapshot --at ...` → olhar o contact sheet
+   - `$HF render --output ../../publicados/vNN-slug.mp4`
+8. **Publicar o arquivo**: `git add` (sem os .wav) → commit → `git push origin ccr-0a082c34-u0g2z0`. O link público do vídeo fica em:
+   `https://raw.githubusercontent.com/davitruylio-netizen/Code-lab/ccr-0a082c34-u0g2z0/tiktok/publicados/vNN-slug.mp4`
+9. **Agendar no Metricool** (`createScheduledPost`), blogId `8296266`, às **18:00 America/Sao_Paulo** do dia, providers `[{"network":"tiktok"}]`, `media` = link acima, `tiktokData` com `isAigc: true` (voz e visual gerados), `privacyOption: PUBLIC_TO_EVERYONE`. Por enquanto vai **`draft: true`** (rascunho), para o dono aprovar. Legenda: frase-gancho + 1 linha + 5 hashtags (#astronomia #espaço #universo #ciencia #curiosidades + 1 do tema).
+10. **Registrar**: adicionar a entrada em `historico.json` (versão, data, tema, gancho, hipótese testada, duração, arquivo, link do Metricool) → commit → push.
+11. **Avisar o dono** com um resumo curto: tema, gancho, hipótese, link do rascunho e o que os números de ontem ensinaram. Se algo travar (falta de acesso, erro no Metricool, fato duvidoso), avisar e **não publicar**.
+
+## Regras fixas
+- Nunca publicar direto (`draft: false`) enquanto o dono não autorizar.
+- Nunca inventar métricas. Sem dados novos, escrever "sem dados novos".
+- Nada de marcas, personagens ou músicas de terceiros.
